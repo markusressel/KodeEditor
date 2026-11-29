@@ -79,17 +79,28 @@ internal class RemoteLabelMotion(private val animating: () -> Boolean, private v
     /** where the mouse is over the text, null without one */
     var hover by mutableStateOf<Offset?>(null)
 
-    /** how often the first cursor of each user got a new place, a label settles some time after the last one */
+    /** how often the first cursor of each user got a new place, see [KodeEditorLabelTiming.sinceMoveMs] */
     private val moves = mutableStateMapOf<String, Int>()
+
+    /** how often the label of each user was shown in full for a reason, see [KodeEditorLabelTiming.sinceShownMs] */
+    private val shows = mutableStateMapOf<String, Int>()
 
     /** keeps the labels of [ids] only */
     fun retain(ids: Set<String>) {
         labels.keys.retainAll(ids)
         moves.keys.filter { it !in ids }.forEach { moves.remove(it) }
+        shows.keys.filter { it !in ids }.forEach { shows.remove(it) }
     }
 
     /** @return how often the first cursor of a user got a new place, reading it is told about the next one */
     fun movesOf(id: String): Int = moves[id] ?: 0
+
+    /** @return how often the label of a user was shown in full for a reason, reading it is told about the next one */
+    fun showsOf(id: String): Int = shows[id] ?: 0
+
+    private fun shown(id: String) {
+        shows[id] = showsOf(id) + 1
+    }
 
     /** @return whether a mouse points at the label of a user or its cursor, as of its last place */
     fun isHovered(id: String): Boolean = labels[id]?.hovered == true
@@ -108,6 +119,8 @@ internal class RemoteLabelMotion(private val animating: () -> Boolean, private v
     fun moved(id: String, jumped: Boolean) {
         val label = labels.getOrPut(id) { Label() }
         moves[id] = movesOf(id) + 1
+        // without animations each move is a jump
+        if (jumped && animates()) shown(id)
         label.moved = true
         if (jumped) {
             // the place takes the side from it, the run of writing starts anew with the next frame
@@ -193,7 +206,14 @@ internal class RemoteLabelMotion(private val animating: () -> Boolean, private v
         val above = caret.top - height
         val signaled = label.signal != null && label.signal != signal
         label.signal = signal
+        if (signaled) shown(id)
         if (!animates()) {
+            if (!inView) {
+                label.unseen = true
+            } else if (label.unseen) {
+                label.unseen = false
+                shown(id)
+            }
             label.below = below
             label.placed = false
             label.alphaFrom = if (visibility == KodeEditorLabelVisibility.Hidden) 0f else 1f
@@ -229,6 +249,7 @@ internal class RemoteLabelMotion(private val animating: () -> Boolean, private v
         } else if (label.unseen) {
             label.unseen = false
             label.runStartedAt = NOT_STARTED
+            shown(id)
             wake()
         }
         val box = Rect(x, y, x + width, y + height)

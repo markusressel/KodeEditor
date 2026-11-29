@@ -180,13 +180,15 @@ KodeEditorRemoteCursor(
 ```
 
 What the label draws is up to the app, the editor places, moves and fades it. `KodeEditorLabels` has the common
-ones: `name()`, `initials()`, and `calm()`, which shows the name while somebody writes and shrinks to a circle with the
-avatar or the initials once they rest for 3 seconds. A label of your own gets the user and whether they rest, a mouse
-points at it, or it is below the cursor:
+ones: `name()`, `initials()`, and `calm()`, which shows the name and morphs into a circle with the avatar or the
+initials once the label settles. A `KodeEditorSettleRule` decides when that is: by default 3 seconds after the label
+was last shown in full, like the web client, `afterRest()` after 3 seconds without a move, or a rule of your own. A
+label of your own gets the user and whether it is settled, a mouse points at it, or it is below the cursor:
 
 ```kotlin
 val label = remember {
-    KodeEditorRemoteLabel(settleMs = 3000) { user ->
+    // settled 3 s after the label was last shown in full, also while she writes on; afterRest() waits for a rest
+    KodeEditorRemoteLabel(KodeEditorSettleRule.afterShown(3000)) { user ->
         if (user.settled && !user.hovered) {
             KodeEditorLabels.Circle(state = user) { AsyncImage(model = user.payload, contentDescription = null) }
         } else {

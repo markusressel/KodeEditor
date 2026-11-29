@@ -30,6 +30,8 @@ import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorLabels
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteCursor
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabel
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabelState
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorLabelTiming
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorSettleRule
 import de.markusressel.kodeeditor.library.compose.state.KodeEditorState
 import de.markusressel.kodehighlighter.core.LanguageRuleBook
 import de.markusressel.kodehighlighter.core.StyleFactory
@@ -122,6 +124,18 @@ private class LabelScene(private val rule: ComposeContentTestRule) {
         frame()
     }
 
+    /** a label that only tells its state, settled by [settleRule] */
+    fun ruled(settleRule: KodeEditorSettleRule) = tagged(KodeEditorRemoteLabel(settleRule) {})
+
+    /** Jane writes on: her cursor moves a character every [everyMs], for [ms] */
+    fun write(ms: Long, everyMs: Long = 200) {
+        repeat((ms / everyMs).toInt()) {
+            moveTo(cursor.value.selections[0].end + 1)
+            rule.mainClock.advanceTimeBy(everyMs - 16)
+        }
+        frame()
+    }
+
     /** where the label is in the editor, and how big */
     fun labelBounds(): Pair<Offset, Float> {
         val editor = rule.onNodeWithTag("editor").fetchSemanticsNode()
@@ -143,7 +157,7 @@ private class LabelScene(private val rule: ComposeContentTestRule) {
     }
 
     /** a [label] that the tests can find */
-    fun tagged(label: KodeEditorRemoteLabel) = KodeEditorRemoteLabel(label.settleMs) {
+    fun tagged(label: KodeEditorRemoteLabel) = KodeEditorRemoteLabel(label.settleRule) {
         seen = it
         Box(Modifier.testTag(LABEL)) { label.content(it) }
     }
@@ -180,8 +194,27 @@ class RemoteCursorLabelTest {
     }
 
     @Test
-    fun `the label settles after its user rested, and not before`() {
-        scene.show(glide)
+    fun `by default the label settles some time after it was shown in full, also while its user writes on`() {
+        scene.show(glide, scene.ruled(KodeEditorRemoteLabel {}.settleRule))
+        scene.write(KodeEditorLabels.SETTLE_MS - 400)
+        val early = scene.seen!!.settled
+        scene.write(800)
+        val writing = scene.seen!!.settled
+        // a jump shows it in full again
+        scene.moveTo(400)
+        scene.frame()
+        val jumped = scene.seen!!.settled
+        scene.pass(KodeEditorLabels.SETTLE_MS + 100)
+
+        assertFalse("not before the time", early)
+        assertTrue("after the time, while she writes", writing)
+        assertFalse("shown in full after a jump", jumped)
+        assertTrue("settled again", scene.seen!!.settled)
+    }
+
+    @Test
+    fun `a label that settles after a rest settles after its user rested, and not before`() {
+        scene.show(glide, scene.ruled(KodeEditorSettleRule.afterRest()))
         val label = scene.seen!!
         val start = label.settled
         scene.pass(KodeEditorLabels.SETTLE_MS - 200)
@@ -191,27 +224,72 @@ class RemoteCursorLabelTest {
         scene.moveTo(42)
         scene.frame()
         val moved = label.settled
-        scene.pass(KodeEditorLabels.SETTLE_MS - 200)
+        scene.write(KodeEditorLabels.SETTLE_MS + 500)
         val writing = label.settled
-        scene.pass(400)
+        scene.pass(KodeEditorLabels.SETTLE_MS + 100)
 
         assertFalse("not at the start", start)
         assertFalse("not before the time", early)
         assertTrue("after the time", rested)
-        assertFalse("a move ends it at once", moved)
-        assertFalse("not before the time after the move", writing)
+        assertFalse("a move ends it", moved)
+        assertFalse("not while she writes", writing)
         assertTrue("again after the time", label.settled)
     }
 
     @Test
-    fun `the app decides how long a user rests before the label settles`() {
-        scene.show(glide, scene.tagged(KodeEditorRemoteLabel(settleMs = 500) {}))
+    fun `the rule of the app decides, and is asked once more at the time it returned, not in each frame`() {
+        var asked = 0
+        val timings = ArrayList<KodeEditorLabelTiming>()
+        scene.show(
+            glide,
+            scene.ruled { timing ->
+                asked++
+                timings += timing
+                if (timing.sinceMoveMs >= 500) 0 else 500 - timing.sinceMoveMs
+            },
+        )
         scene.pass(400)
         val early = scene.seen!!.settled
-        scene.pass(200)
+        scene.pass(5000)
 
         assertFalse(early)
         assertTrue(scene.seen!!.settled)
+        assertEquals("when she came and at the time: $timings", 2, asked)
+        assertTrue("the time had come: $timings", timings.last().sinceMoveMs >= 500)
+    }
+
+    @Test
+    fun `a label that never settles does not`() {
+        scene.show(glide, scene.ruled(KodeEditorSettleRule.Never))
+        scene.pass(10_000)
+
+        assertFalse(scene.seen!!.settled)
+    }
+
+    @Test
+    fun `a label that is always settled is settled at once`() {
+        scene.show(glide, scene.ruled(KodeEditorSettleRule.Always))
+        scene.frame()
+
+        assertTrue(scene.seen!!.settled)
+    }
+
+    @Test
+    fun `the label tells when its user last moved and when it was last shown in full`() {
+        scene.show(glide)
+        val came = scene.seen!!.movedAtMs to scene.seen!!.shownAtMs
+        scene.pass(1000)
+        scene.moveTo(42)
+        scene.frame()
+        val moved = scene.seen!!.movedAtMs to scene.seen!!.shownAtMs
+        composeRule.runOnIdle { scene.cursor.value = scene.cursor.value.copy(labelSignal = 1) }
+        scene.frame()
+        scene.frame()
+
+        assertEquals("both when she came", came.first, came.second)
+        assertTrue("a move is a move", moved.first > came.first)
+        assertEquals("a glide does not show it in full", came.second, moved.second)
+        assertTrue("a signal does", scene.seen!!.shownAtMs > came.second)
     }
 
     @Test
@@ -415,6 +493,21 @@ class KodeEditorLabelsTest {
         assertEquals("A", KodeEditorLabels.initialsOf("agent"))
         assertEquals("MR", KodeEditorLabels.initialsOf("  Markus  Ressel  Jr"))
         assertEquals("", KodeEditorLabels.initialsOf(" - "))
+    }
+
+    @Test
+    fun `the rules of the library tell when a label settles`() {
+        val timing = KodeEditorLabelTiming(sinceMoveMs = 1000, sinceShownMs = 2500, hovered = false)
+        val rest = KodeEditorSettleRule.afterRest(3000)
+        val shown = KodeEditorSettleRule.afterShown(3000)
+
+        assertEquals(2000L, rest.settlesInMs(timing))
+        assertEquals(500L, shown.settlesInMs(timing))
+        assertEquals(null, KodeEditorSettleRule.Never.settlesInMs(timing))
+        assertEquals(0L, KodeEditorSettleRule.Always.settlesInMs(timing))
+        assertEquals(500L, KodeEditorSettleRule.earliest(rest, shown, KodeEditorSettleRule.Never).settlesInMs(timing))
+        assertEquals(2000L, KodeEditorSettleRule.latest(rest, shown).settlesInMs(timing))
+        assertEquals(null, KodeEditorSettleRule.latest(rest, KodeEditorSettleRule.Never).settlesInMs(timing))
     }
 
     @Test
