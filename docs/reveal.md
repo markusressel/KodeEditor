@@ -234,19 +234,27 @@ flip around or cover what they write.
   comes back while fading out fades in again from where they are, never at once.
 - Without animations, a label takes the side of the first point at each new place of its cursor, and is shown unless
   the app hides it.
-- Settle and shrink: 3000 ms after the last move of the cursor, or after the writer came, the label is settled. The
-  calm default then morphs the name into a circle with the avatar or the initials in 300 ms with the standard easing,
-  and back with the next move, or when a mouse points at it: the background takes the other size, its corners round to
-  a circle, the name fades out in the first half and the circle's content in in the second. Without animations it
-  changes at once.
+- Settle and shrink: 3000 ms after the label was last shown in full, the label is settled, also while its writer
+  writes on. It is shown in full when the writer comes, jumps, comes into view, when a mouse points at it (the time
+  counts from when the mouse leaves) and with a signal of the app, not for a move that glides. Without animations a
+  move is not a jump here. The calm default then morphs the name into a circle with the avatar or the initials in
+  300 ms with the standard easing, and back while a mouse points at it or when the label is not settled anymore: the
+  background takes the other size, its corners round to a circle, the name fades out in the first half and the
+  circle's content in in the second. Without animations it changes at once.
 
 What the editor owns and what the app owns:
 
 - The editor owns where the label is and how visible: the side, the right edge, the move between the sides, the fades,
-  the hover, `labelVisibility`, `labelSignal`, and when it is settled. The label never changes how the cursor glides.
+  the hover, `labelVisibility` and `labelSignal`, and the timer of the settling. The label never changes how the
+  cursor glides.
+- The app decides when a label is settled, with a rule (`KodeEditorSettleRule`). It gets the time since the last move,
+  since the label was last shown in full, and whether a mouse points at it, and returns how long it is until the
+  label settles, or never. The editor asks it when one of these events happens and once more at the time it
+  returned, never in each frame. `afterShown(3000)` is the rule above and the default, `afterRest(3000)` settles
+  3000 ms after the last move instead, `Never` and `Always` and the combinations `earliest` and `latest` are there too.
 - The app owns what the label draws, through the label slot (`KodeEditorRemoteLabel`). The slot gets the user (id,
-  name, color, the payload of the app), whether they are settled (after `settleMs`, 3000 ms by default), hovered and
-  below the cursor, and whether it may animate. It gets at most the width of the visible text. It is composed again
+  name, color, the payload of the app), whether they are settled, when the user last moved and the label was last
+  shown in full (`movedAtMs`, `shownAtMs`), whether it is hovered and below the cursor, and whether it may animate. It gets at most the width of the visible text. It is composed again
   only when one of these changes, not for a glide or a frame. `KodeEditorLabels` has the name, the initials and the
   calm default, built from the same parts.
 

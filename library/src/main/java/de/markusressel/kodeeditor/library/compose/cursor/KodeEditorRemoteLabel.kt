@@ -21,6 +21,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -54,16 +55,27 @@ import de.markusressel.kodeeditor.library.compose.KodeEditor
  *
  * Keep it in a `val` or `remember` it, a new one composes all labels again.
  *
- * @param settleMs how long a user does not move their cursor before their label is
- * [settled][KodeEditorRemoteLabelState.settled], e.g. to show it smaller
+ * @param settleRule decides when the label is [settled][KodeEditorRemoteLabelState.settled], e.g. to show it smaller.
+ * By default 3 seconds after it was last shown in full, like in the web client
  * @param content draws the label. It gets at most the width of the visible text, and is drawn at the left edge of the
  * cursor, or further left at the right edge of the text
  */
 @Immutable
 class KodeEditorRemoteLabel(
-    val settleMs: Long = KodeEditorLabels.SETTLE_MS,
+    val settleRule: KodeEditorSettleRule = KodeEditorSettleRule.afterShown(),
     val content: @Composable (KodeEditorRemoteLabelState) -> Unit,
-)
+) {
+    /**
+     * @param settleMs how long a user does not move their cursor before their label is settled
+     * @param content draws the label
+     */
+    @Deprecated(
+        "a rule decides when a label settles",
+        ReplaceWith("KodeEditorRemoteLabel(KodeEditorSettleRule.afterRest(settleMs), content)"),
+    )
+    constructor(settleMs: Long, content: @Composable (KodeEditorRemoteLabelState) -> Unit) :
+        this(KodeEditorSettleRule.afterRest(settleMs), content)
+}
 
 /**
  * What the label of a user knows, see [KodeEditorRemoteLabel]. Each value is snapshot state: reading one composes the
@@ -93,10 +105,24 @@ class KodeEditorRemoteLabelState internal constructor(private val current: State
         private set
 
     /**
-     * whether the user did not move their cursor for [KodeEditorRemoteLabel.settleMs], since they came or since their
-     * last move. A new place makes it false at once
+     * whether the label is settled by its [KodeEditorRemoteLabel.settleRule], e.g. 3 seconds after it was last shown
+     * in full
      */
     var settled: Boolean by mutableStateOf(false)
+        internal set
+
+    /**
+     * the time of the frame when the first cursor of the user last got a new place, or when they came, see
+     * [KodeEditorLabelTiming.sinceMoveMs]. The clock is that of `withFrameMillis`
+     */
+    var movedAtMs: Long by mutableLongStateOf(0L)
+        internal set
+
+    /**
+     * the time of the frame when the label was last shown in full for a reason, see
+     * [KodeEditorLabelTiming.sinceShownMs]. The clock is that of `withFrameMillis`
+     */
+    var shownAtMs: Long by mutableLongStateOf(0L)
         internal set
 
     /** whether a mouse points at the label or its cursor, touch has no hover */
@@ -127,7 +153,7 @@ class KodeEditorRemoteLabelState internal constructor(private val current: State
  * app can copy one and change it.
  */
 object KodeEditorLabels {
-    /** how long a user does not move their cursor before their label settles, the same as in the web client */
+    /** how long the rules of [KodeEditorSettleRule] wait by default before a label settles, as in the web client */
     const val SETTLE_MS = 3000L
 
     /** how long the calm label takes to morph between the name and the circle */
@@ -147,10 +173,10 @@ object KodeEditorLabels {
         KodeEditorRemoteLabel { Circle(state = it) { Initials(state = it, textStyle = textStyle) } }
 
     /**
-     * The name while the user moves their cursor, shrunk to a circle once they rest for [settleMs], like in the web
-     * client. A mouse over it shows the name again.
+     * The name, which morphs into a circle once [settleRule] settles it, by default 3 seconds after it was last shown
+     * in full, like in the web client. A mouse over it shows the name again.
      *
-     * @param settleMs how long the user rests before the label shrinks
+     * @param settleRule decides when the label shrinks
      * @param textStyle the style of the name
      * @param initialsStyle the style of the initials
      * @param avatar draws the picture of a user with a [payload][KodeEditorRemoteLabelState.payload] in the circle,
@@ -158,11 +184,11 @@ object KodeEditorLabels {
      * null, get their initials in the circle and the name alone
      */
     fun calm(
-        settleMs: Long = SETTLE_MS,
+        settleRule: KodeEditorSettleRule = KodeEditorSettleRule.afterShown(),
         textStyle: TextStyle = TextStyle,
         initialsStyle: TextStyle = InitialsStyle,
         avatar: (@Composable (KodeEditorRemoteLabelState) -> Unit)? = null,
-    ) = KodeEditorRemoteLabel(settleMs) { state ->
+    ) = KodeEditorRemoteLabel(settleRule) { state ->
         val picture = avatar.takeIf { state.payload != null }
         Calm(
             state = state,
@@ -174,6 +200,23 @@ object KodeEditorLabels {
             },
         )
     }
+
+    /**
+     * @param settleMs how long the user rests before the label shrinks
+     * @param textStyle the style of the name
+     * @param initialsStyle the style of the initials
+     * @param avatar draws the picture of a user with a payload
+     */
+    @Deprecated(
+        "a rule decides when a label settles",
+        ReplaceWith("calm(KodeEditorSettleRule.afterRest(settleMs), textStyle, initialsStyle, avatar)"),
+    )
+    fun calm(
+        settleMs: Long,
+        textStyle: TextStyle = TextStyle,
+        initialsStyle: TextStyle = InitialsStyle,
+        avatar: (@Composable (KodeEditorRemoteLabelState) -> Unit)? = null,
+    ) = calm(KodeEditorSettleRule.afterRest(settleMs), textStyle, initialsStyle, avatar)
 
     /**
      * Shows [full] while the user moves their cursor or a mouse points at it, and [compact] once they rest, both on a

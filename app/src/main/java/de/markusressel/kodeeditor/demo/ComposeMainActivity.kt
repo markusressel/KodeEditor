@@ -41,6 +41,7 @@ import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorLabels
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteCursor
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabel
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabelState
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorSettleRule
 import de.markusressel.kodeeditor.library.compose.gutter.rememberLineNumberColumn
 import de.markusressel.kodeeditor.library.compose.reveal.rememberKodeEditorReveal
 import de.markusressel.kodeeditor.library.compose.search.KodeEditorSearch
@@ -124,6 +125,13 @@ class ComposeMainActivity : ComponentActivity() {
                     var appearMaxMs by remember { mutableIntStateOf(if (showcase) SHOWCASE_APPEAR_MS else 1000) }
                     var appearSlide by remember { mutableIntStateOf(if (showcase) SHOWCASE_SLIDE_DP else 0) }
                     var showOptions by remember { mutableStateOf(false) }
+                    // when a label shrinks: 3 s after it was shown in full like the web client, or after a rest
+                    var labelsAfterRest by remember { mutableStateOf(false) }
+                    val remoteLabel = remember(labelsAfterRest) {
+                        demoLabel(
+                            if (labelsAfterRest) KodeEditorSettleRule.afterRest() else KodeEditorSettleRule.afterShown(),
+                        )
+                    }
                     val scope = rememberCoroutineScope()
                     var janeTyping by remember { mutableStateOf<Job?>(null) }
                     // how much Jane typed behind her phrase, null while she only has it selected
@@ -248,6 +256,12 @@ class ComposeMainActivity : ComponentActivity() {
                                 checked = bigChangesOn,
                                 onCheckedChange = { bigChangesOn = it },
                             )
+                            Text("Names shrink after a rest", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
+                            Switch(
+                                modifier = Modifier.padding(horizontal = 8.dp),
+                                checked = labelsAfterRest,
+                                onCheckedChange = { labelsAfterRest = it },
+                            )
                         }
                         OptionSlider("Fade of slow text (ms)", appearMs, 0..1000) { appearMs = it }
                         OptionSlider("Fade of fast text (ms)", appearMaxMs, 0..2000) { appearMaxMs = it }
@@ -306,7 +320,7 @@ class ComposeMainActivity : ComponentActivity() {
                             val agentCursor = agent.head ?: agent.end?.takeIf { agentWriting != null }
                             agentCursor?.let { add(remoteCursor("Agent", AGENT_COLOR, TextRange(it), labelSignal, emoji = "🤖")) }
                         },
-                        remoteCursorLabel = DemoLabel,
+                        remoteCursorLabel = remoteLabel,
                     )
                 }
             }
@@ -428,7 +442,7 @@ private val AGENT_COLOR = Color(0xFFFF4081)
 /**
  * the cursor of another user, a new [labelSignal] shows its label for a moment
  *
- * @param emoji shown by [DemoLabel] instead of the initials, it is the payload of the cursor
+ * @param emoji shown by [demoLabel] instead of the initials, it is the payload of the cursor
  */
 private fun remoteCursor(
     id: String,
@@ -448,10 +462,10 @@ private fun remoteCursor(
 )
 
 /**
- * A label of the app, built from the parts of [KodeEditorLabels]: the name on a chip while somebody writes, and once
- * they rest a circle with their initials, or with the emoji the app attached to them
+ * A label of the app, built from the parts of [KodeEditorLabels]: the name on a chip, and once [settleRule] settles it
+ * a circle with the initials, or with the emoji the app attached to the user
  */
-private val DemoLabel = KodeEditorRemoteLabel { state ->
+private fun demoLabel(settleRule: KodeEditorSettleRule) = KodeEditorRemoteLabel(settleRule) { state ->
     val emoji = state.payload as? String
     val avatar: (@Composable (KodeEditorRemoteLabelState) -> Unit)? = emoji?.let { shown -> { Emoji(shown) } }
     KodeEditorLabels.Calm(

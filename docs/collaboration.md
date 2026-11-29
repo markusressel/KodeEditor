@@ -154,11 +154,17 @@ each.
   cursor still shows the user.
 - **The app draws the label, the editor places it.** `remoteCursorLabel` is a `KodeEditorRemoteLabel`: a composable
   that gets a `KodeEditorRemoteLabelState` with the `id`, `name`, `color` and `payload` of the user, and whether they
-  are `settled` (rested for `settleMs`, 3000 ms by default), `hovered` by a mouse, `below` their cursor, and whether
-  the label `animates`. Put what the label needs into `payload`, e.g. the avatar, instead of looking the user up.
+  are `settled`, when they last moved and the label was last shown in full (`movedAtMs`, `shownAtMs`), whether it is
+  `hovered` by a mouse, `below` their cursor, and whether the label `animates`. Put what the label needs into `payload`, e.g. the avatar, instead of looking the user up.
 - **Defaults:** `KodeEditorLabels.name()` is the name on a chip, `initials()` a circle with the initials, and
-  `calm(avatar)` the name while somebody writes and a circle with the avatar or the initials once they rest, like the
-  web client. They are built from `Calm` (the morph between two contents), `NameContent`, `CircleContent`, `NameChip`,
+  `calm(avatar)` the name, which morphs into a circle with the avatar or the initials once the label settles.
+- **The app decides when a label settles** with a `KodeEditorSettleRule`, the first parameter of
+  `KodeEditorRemoteLabel` and `calm`. The default is `afterShown(3000)`: 3 seconds after the label was last shown in
+  full (the user came, jumped, came into view, a mouse pointed at it, or `labelSignal`), also while the user writes
+  on, like the web client. `afterRest(3000)` waits for 3 seconds without a move instead. A rule of your own gets the
+  times since these events and returns how long it is until the label settles, e.g.
+  `KodeEditorSettleRule { if (it.hovered) null else 5000 - it.sinceShownMs }`. It is asked only when something
+  happens and at the time it returned, not in each frame. They are built from `Calm` (the morph between two contents), `NameContent`, `CircleContent`, `NameChip`,
   `Circle` and `Initials`, copy one to make your own.
 - The label is composed again only when one of its values changes, not for a glide or a frame. Read `name`, `color`
   and `payload` rather than `cursor`, which changes with each place. Keep the label in a `val` or `remember` it.

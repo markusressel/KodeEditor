@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -166,15 +167,8 @@ internal fun RemoteCursorLabels(
             val labelState = remember { KodeEditorRemoteLabelState(current) }
             // before the label reads them, it is composed again only for a change
             labelState.update(cursor)
-            val settleMs = label.settleMs
-            LaunchedEffect(labelState, settleMs) {
-                // only the moves, not the places: a glide does not compose the label again
-                snapshotFlow { glides.labels.movesOf(current.value.id) }.collectLatest {
-                    labelState.settled = false
-                    delay(settleMs)
-                    labelState.settled = true
-                }
-            }
+            val rule = label.settleRule
+            LaunchedEffect(labelState, rule) { settle(labelState, glides.labels, rule) }
             Box(
                 modifier = Modifier
                     .layout { measurable, _ ->
@@ -201,7 +195,9 @@ internal fun RemoteCursorLabels(
                                 height = placeable.height.toFloat(),
                                 x = x,
                                 below = below,
-                                inView = view.overlaps(rect),
+                                // a cursor at the end or the start of a row can be a bit beside the text, it is still seen
+                                inView = Rect(view.left - rect.height, view.top, view.right + rect.height, view.bottom)
+                                    .overlaps(rect),
                                 localCaret = localCaret(),
                                 visibility = current.value.labelVisibility,
                                 signal = current.value.labelSignal,
@@ -223,6 +219,44 @@ internal fun RemoteCursorLabels(
             }
         }
     }
+}
+
+/**
+ * Keeps [label] settled by [rule]: asks it when something happens to the label, and once more at the time it
+ * returned. Only the moves, not the places are watched, a glide does not compose the label again.
+ */
+private suspend fun settle(label: KodeEditorRemoteLabelState, motion: RemoteLabelMotion, rule: KodeEditorSettleRule) {
+    var moves = -1
+    var shows = -1
+    var hovered = false
+    var movedAt = 0L
+    var shownAt = 0L
+    snapshotFlow { Triple(motion.movesOf(label.id), motion.showsOf(label.id), label.hovered) }
+        .collectLatest { (newMoves, newShows, newHovered) ->
+            val now = withFrameMillis { it }
+            if (moves < 0) {
+                // the user came
+                movedAt = now
+                shownAt = now
+            } else {
+                if (newMoves != moves) movedAt = now
+                // a mouse shows it in full while it is there, so the time counts from when it left
+                if (newShows != shows || newHovered != hovered) shownAt = now
+            }
+            moves = newMoves
+            shows = newShows
+            hovered = newHovered
+            label.movedAtMs = movedAt
+            label.shownAtMs = shownAt
+            var at = now
+            while (true) {
+                val wait = rule.settlesInMs(KodeEditorLabelTiming(at - movedAt, at - shownAt, newHovered))
+                label.settled = wait != null && wait <= 0
+                if (wait == null || wait <= 0) break
+                delay(wait)
+                at = withFrameMillis { it }
+            }
+        }
 }
 
 private val REMOTE_CARET_WIDTH = 2.dp
