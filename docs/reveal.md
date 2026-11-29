@@ -234,6 +234,21 @@ flip around or cover what they write.
   comes back while fading out fades in again from where they are, never at once.
 - Without animations, a label takes the side of the first point at each new place of its cursor, and is shown unless
   the app hides it.
+- Settle and shrink: 3000 ms after the last move of the cursor, or after the writer came, the label is settled. The
+  calm default then morphs the name into a circle with the avatar or the initials in 300 ms with the standard easing,
+  and back with the next move, or when a mouse points at it: the background takes the other size, its corners round to
+  a circle, the name fades out in the first half and the circle's content in in the second. Without animations it
+  changes at once.
+
+What the editor owns and what the app owns:
+
+- The editor owns where the label is and how visible: the side, the right edge, the move between the sides, the fades,
+  the hover, `labelVisibility`, `labelSignal`, and when it is settled. The label never changes how the cursor glides.
+- The app owns what the label draws, through the label slot (`KodeEditorRemoteLabel`). The slot gets the user (id,
+  name, color, the payload of the app), whether they are settled (after `settleMs`, 3000 ms by default), hovered and
+  below the cursor, and whether it may animate. It gets at most the width of the visible text. It is composed again
+  only when one of these changes, not for a glide or a frame. `KodeEditorLabels` has the name, the initials and the
+  calm default, built from the same parts.
 
 ## Changes of the user
 

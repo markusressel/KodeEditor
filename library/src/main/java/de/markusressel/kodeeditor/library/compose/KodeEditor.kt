@@ -52,7 +52,9 @@ import de.markusressel.kodeeditor.library.compose.animation.KodeEditorAppearance
 import de.markusressel.kodeeditor.library.compose.cursor.EditorCursor
 import de.markusressel.kodeeditor.library.compose.cursor.EditorSelectionHandles
 import de.markusressel.kodeeditor.library.compose.cursor.EditorTextMenuEffect
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorLabels
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteCursor
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabel
 import de.markusressel.kodeeditor.library.compose.cursor.RemoteCaretLayer
 import de.markusressel.kodeeditor.library.compose.cursor.RemoteCursorLabels
 import de.markusressel.kodeeditor.library.compose.cursor.RemoteSelectionLayer
@@ -172,9 +174,9 @@ private val FOLD_COLUMN_WIDTH = 24.dp
  * @param search highlights the matches of a search, and unfolds what hides its current match
  * @param remoteCursors the cursors and selections of other users, drawn on top of the text. They glide to their new
  * place with `cursorGlide` of [KodeEditorAppearance], and jump without an appearance. A user who leaves fades out
- * @param remoteCursorLabel shows the name of another user at its first cursor, above it, or below it on the first row
- * and at the start of a wrapped row, and inside the right edge of the text.
- * It is placed by the editor, and only composed again when its [KodeEditorRemoteCursor] changes
+ * @param remoteCursorLabel draws a label at the first cursor of each other user, e.g. [KodeEditorLabels.calm] or one
+ * of the app. The editor places it above the cursor, or below it on the first row and at the start of a wrapped row,
+ * inside the right edge of the text, and fades it by the calm label rules. Null draws no labels
  */
 @Composable
 fun KodeEditor(
@@ -205,7 +207,7 @@ fun KodeEditor(
     scrollbarStyle: KodeEditorScrollbarStyle = KodeEditorScrollbarStyle(),
     search: KodeEditorSearch? = null,
     remoteCursors: List<KodeEditorRemoteCursor> = emptyList(),
-    remoteCursorLabel: (@Composable (KodeEditorRemoteCursor) -> Unit)? = null,
+    remoteCursorLabel: KodeEditorRemoteLabel? = null,
 ) {
     val offsetState = remember { mutableStateOf(Offset.Zero) }
     var offset by offsetState

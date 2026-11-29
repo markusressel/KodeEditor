@@ -37,7 +37,10 @@ import de.markusressel.kodeeditor.library.compose.KodeEditorDefaults
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorAnimations
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorAppearance
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorLocalAnimations
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorLabels
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteCursor
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabel
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabelState
 import de.markusressel.kodeeditor.library.compose.gutter.rememberLineNumberColumn
 import de.markusressel.kodeeditor.library.compose.reveal.rememberKodeEditorReveal
 import de.markusressel.kodeeditor.library.compose.search.KodeEditorSearch
@@ -297,22 +300,13 @@ class ComposeMainActivity : ComponentActivity() {
                                 } else {
                                     TextRange(phraseEnd + typed)
                                 }
-                                add(remoteCursor("Jane", Teal200, selection, labelSignal))
+                                add(remoteCursor("Jane", Teal200, selection, labelSignal, name = "Jane Doe"))
                             }
                             // between its chunks, the cursor of the agent stays behind what it wrote
                             val agentCursor = agent.head ?: agent.end?.takeIf { agentWriting != null }
-                            agentCursor?.let { add(remoteCursor("Agent", AGENT_COLOR, TextRange(it), labelSignal)) }
+                            agentCursor?.let { add(remoteCursor("Agent", AGENT_COLOR, TextRange(it), labelSignal, emoji = "🤖")) }
                         },
-                        remoteCursorLabel = { cursor ->
-                            Text(
-                                modifier = Modifier
-                                    .background(cursor.caretColor)
-                                    .padding(horizontal = 2.dp),
-                                text = cursor.id,
-                                color = Color.Black,
-                                fontSize = 10.sp,
-                            )
-                        },
+                        remoteCursorLabel = DemoLabel,
                     )
                 }
             }
@@ -431,9 +425,50 @@ class ComposeMainActivity : ComponentActivity() {
 
 private val AGENT_COLOR = Color(0xFFFF4081)
 
-/** the cursor of another user, with the [name] as its id, a new [labelSignal] shows its label for a moment */
-private fun remoteCursor(name: String, color: Color, selection: TextRange, labelSignal: Int) =
-    KodeEditorRemoteCursor(name, listOf(selection), color, color.copy(alpha = 0.3f), labelSignal = labelSignal)
+/**
+ * the cursor of another user, a new [labelSignal] shows its label for a moment
+ *
+ * @param emoji shown by [DemoLabel] instead of the initials, it is the payload of the cursor
+ */
+private fun remoteCursor(
+    id: String,
+    color: Color,
+    selection: TextRange,
+    labelSignal: Int,
+    name: String = id,
+    emoji: String? = null,
+) = KodeEditorRemoteCursor(
+    id = id,
+    selections = listOf(selection),
+    caretColor = color,
+    selectionColor = color.copy(alpha = 0.3f),
+    labelSignal = labelSignal,
+    name = name,
+    payload = emoji,
+)
+
+/**
+ * A label of the app, built from the parts of [KodeEditorLabels]: the name on a chip while somebody writes, and once
+ * they rest a circle with their initials, or with the emoji the app attached to them
+ */
+private val DemoLabel = KodeEditorRemoteLabel { state ->
+    val emoji = state.payload as? String
+    val avatar: (@Composable (KodeEditorRemoteLabelState) -> Unit)? = emoji?.let { shown -> { Emoji(shown) } }
+    KodeEditorLabels.Calm(
+        state = state,
+        full = { KodeEditorLabels.NameContent(state = it, avatar = avatar) },
+        compact = {
+            KodeEditorLabels.CircleContent {
+                if (emoji != null) Emoji(emoji) else KodeEditorLabels.Initials(state = it)
+            }
+        },
+    )
+}
+
+@Composable
+private fun Emoji(emoji: String) {
+    Text(text = emoji, fontSize = 8.sp, lineHeight = 10.sp)
+}
 
 /** what Jane has selected, and types behind */
 private const val JANE_PHRASE = "syntax highlighting"

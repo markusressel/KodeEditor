@@ -3,7 +3,10 @@ package de.markusressel.kodeeditor.library.compose.cursor
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -21,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import de.markusressel.kodeeditor.library.compose.layout.EditorLineLayout
 import de.markusressel.kodeeditor.library.compose.layout.placedAt
 import kotlin.math.abs
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -136,10 +141,12 @@ internal fun RemoteCaretLayer(
  * that continues a wrapped line, where the label would cover the text just written in the row above. A label stays
  * inside the right edge of the visible text while its cursor is visible. While somebody writes fast, their label keeps
  * its side and fades down, see [RemoteLabelMotion]. Only placing them follows a glide or a scroll, and only drawing
- * them a fade, they are not composed again for it.
+ * them a fade, they are not composed again for it. What a label draws is up to [label], see [KodeEditorRemoteLabel]: it
+ * is composed again only when its [KodeEditorRemoteLabelState] changes.
  *
  * @param visible the visible part of the text
  * @param localCaret where the cursor of the user is drawn, null without one
+ * @param label what the labels draw
  */
 @Composable
 internal fun RemoteCursorLabels(
@@ -147,7 +154,7 @@ internal fun RemoteCursorLabels(
     glides: RemoteCursorGlides,
     visible: () -> Rect,
     localCaret: () -> Rect?,
-    label: @Composable (KodeEditorRemoteCursor) -> Unit,
+    label: KodeEditorRemoteLabel,
 ) {
     // a user who comes back is in both until the glides know it
     val leaving = glides.leaving.map { it.cursor }.filter { gone -> cursors.none { it.id == gone.id } }
@@ -156,10 +163,23 @@ internal fun RemoteCursorLabels(
         key(cursor.id) {
             // read while placing, a new place of the cursor only places the label again
             val current = rememberUpdatedState(cursor)
+            val labelState = remember { KodeEditorRemoteLabelState(current) }
+            // before the label reads them, it is composed again only for a change
+            labelState.update(cursor)
+            val settleMs = label.settleMs
+            LaunchedEffect(labelState, settleMs) {
+                // only the moves, not the places: a glide does not compose the label again
+                snapshotFlow { glides.labels.movesOf(current.value.id) }.collectLatest {
+                    labelState.settled = false
+                    delay(settleMs)
+                    labelState.settled = true
+                }
+            }
             Box(
                 modifier = Modifier
                     .layout { measurable, _ ->
-                        val placeable = measurable.measure(Constraints())
+                        val width = visible().width.toInt()
+                        val placeable = measurable.measure(if (width > 0) Constraints(maxWidth = width) else Constraints())
                         layout(placeable.width, placeable.height) {
                             val rect = glides.caretRect(current.value, 0)
                             // above the cursor, except where that would cover what was just written in the row above
@@ -186,16 +206,20 @@ internal fun RemoteCursorLabels(
                                 visibility = current.value.labelVisibility,
                                 signal = current.value.labelSignal,
                             )
+                            // told to the label after it was placed, a change composes it again for the next frame
+                            val id = current.value.id
+                            labelState.hovered = glides.labels.isHovered(id)
+                            labelState.below = glides.labels.isBelow(id)
+                            labelState.animates = glides.labels.animates()
                             // the layer at the place of the label, a layer that only moves its content would cut it
                             // away when it is drawn apart for an alpha below 1
                             placeable.placeWithLayer(x.roundToInt(), y.roundToInt()) {
-                                val id = current.value.id
                                 alpha = glides.alphaOf(id) * glides.labels.alphaOf(id)
                             }
                         }
                     },
             ) {
-                label(cursor)
+                label.content(labelState)
             }
         }
     }

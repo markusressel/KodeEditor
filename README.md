@@ -173,6 +173,32 @@ KodeEditorRemoteCursor(
     labelVisibility = KodeEditorLabelVisibility.Auto,
     // count it up to show the name for a moment, e.g. when the user picks Jane in a list
     labelSignal = showNames,
+    name = "Jane Doe",
+    // anything the label needs, e.g. her avatar
+    payload = janeAvatarUrl,
+)
+```
+
+What the label draws is up to the app, the editor places, moves and fades it. `KodeEditorLabels` has the common
+ones: `name()`, `initials()`, and `calm()`, which shows the name while somebody writes and shrinks to a circle with the
+avatar or the initials once they rest for 3 seconds. A label of your own gets the user and whether they rest, a mouse
+points at it, or it is below the cursor:
+
+```kotlin
+val label = remember {
+    KodeEditorRemoteLabel(settleMs = 3000) { user ->
+        if (user.settled && !user.hovered) {
+            KodeEditorLabels.Circle(state = user) { AsyncImage(model = user.payload, contentDescription = null) }
+        } else {
+            KodeEditorLabels.NameChip(state = user)
+        }
+    }
+}
+
+KodeEditor(
+    // ...
+    remoteCursors = cursors,
+    remoteCursorLabel = label,
 )
 ```
 

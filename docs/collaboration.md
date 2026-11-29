@@ -54,14 +54,18 @@ fun SharedDocument(document: SharedDocument) {
     val cursors = buildList {
         document.users.forEach { user ->
             add(KodeEditorRemoteCursor(user.id, user.selections, user.color, user.color.copy(alpha = 0.3f),
-                labelSignal = showNames))
+                labelSignal = showNames, name = user.name, payload = user.avatarUrl))
         }
         // between its chunks the cursor of the agent stays at the end of what it wrote, until it is done
         val agentAt = agent.head ?: agent.end?.takeIf { document.agentIsWriting }
         agentAt?.let {
             add(KodeEditorRemoteCursor("agent", listOf(TextRange(it)), AgentColor, AgentColor.copy(alpha = 0.3f),
-                labelSignal = showNames))
+                labelSignal = showNames, name = "Agent"))
         }
+    }
+
+    val label = remember {
+        KodeEditorLabels.calm(avatar = { user -> AsyncImage(model = user.payload, contentDescription = null) })
     }
 
     KodeEditor(
@@ -70,9 +74,8 @@ fun SharedDocument(document: SharedDocument) {
         colorScheme = colorScheme,
         onTextLayout = { agent.layout = it },
         remoteCursors = cursors,
-        remoteCursorLabel = { cursor ->
-            Text(cursor.id, Modifier.background(cursor.caretColor).padding(horizontal = 2.dp), color = Color.Black)
-        },
+        // the name while somebody writes, their avatar once they rest, or the initials without one
+        remoteCursorLabel = label,
     )
 }
 ```
@@ -135,7 +138,7 @@ with every character.
 
 ## Cursors and names
 
-`remoteCursors` are the cursors and selections of others, `remoteCursorLabel` draws the name at the first cursor of
+`remoteCursors` are the cursors and selections of others, `remoteCursorLabel` draws a label at the first cursor of
 each.
 
 - **Keep the `id` of a user stable.** It keys their glide and their label. A new id is a new user, who fades in.
@@ -149,8 +152,18 @@ each.
   somebody in a list of users, or when somebody asks for attention.
 - **`labelVisibility`** is `Auto` by default. `Shown` keeps the label fully shown, `Hidden` never shows it, the colored
   cursor still shows the user.
-- The label is composed again only when its `KodeEditorRemoteCursor` changes, so keep it cheap and don't put state that
-  changes every frame into it.
+- **The app draws the label, the editor places it.** `remoteCursorLabel` is a `KodeEditorRemoteLabel`: a composable
+  that gets a `KodeEditorRemoteLabelState` with the `id`, `name`, `color` and `payload` of the user, and whether they
+  are `settled` (rested for `settleMs`, 3000 ms by default), `hovered` by a mouse, `below` their cursor, and whether
+  the label `animates`. Put what the label needs into `payload`, e.g. the avatar, instead of looking the user up.
+- **Defaults:** `KodeEditorLabels.name()` is the name on a chip, `initials()` a circle with the initials, and
+  `calm(avatar)` the name while somebody writes and a circle with the avatar or the initials once they rest, like the
+  web client. They are built from `Calm` (the morph between two contents), `NameContent`, `CircleContent`, `NameChip`,
+  `Circle` and `Initials`, copy one to make your own.
+- The label is composed again only when one of its values changes, not for a glide or a frame. Read `name`, `color`
+  and `payload` rather than `cursor`, which changes with each place. Keep the label in a `val` or `remember` it.
+- A change of what the label shows animates only when `animates` is true, it is false without an appearance and when
+  the system turns animations off.
 
 ## Animations
 

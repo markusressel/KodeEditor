@@ -16,6 +16,10 @@ import de.markusressel.kodeeditor.library.compose.KodeEditor
  * @param labelVisibility whether the label is shown by the rules of the editor, always or never
  * @param labelSignal change it, e.g. count it up, to show the label fully for a moment, like when this user is picked
  * in a list of users or asks for attention. Its first value shows nothing
+ * @param name the name of the user, which the labels of [KodeEditorLabels] show
+ * @param payload anything the app attaches to the user for its label, e.g. their avatar, see
+ * [KodeEditorRemoteLabelState.payload]. Keep it immutable and comparable, a new one that is not equal composes the label
+ * again
  */
 @Immutable
 data class KodeEditorRemoteCursor(
@@ -25,6 +29,8 @@ data class KodeEditorRemoteCursor(
     val selectionColor: Color,
     val labelVisibility: KodeEditorLabelVisibility = KodeEditorLabelVisibility.Auto,
     val labelSignal: Int = 0,
+    val name: String = id,
+    val payload: Any? = null,
 )
 
 /** whether the label of another user is shown, see [KodeEditorRemoteCursor.labelVisibility] */

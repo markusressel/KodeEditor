@@ -9,7 +9,7 @@ import org.junit.Test
 /** the label of Jane, placed in each frame like the layout of the editor does */
 class RemoteLabelMotionTest {
 
-    private val motion = RemoteLabelMotion(animates = { true }, wake = {})
+    private val motion = RemoteLabelMotion(animating = { true }, wake = {})
     private var time = 0L
     private val caret = Rect(100f, 100f, 102f, 120f)
 
