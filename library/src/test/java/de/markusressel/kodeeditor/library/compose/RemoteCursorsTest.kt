@@ -27,6 +27,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorAnimations
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorAppearance
 import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteCursor
+import de.markusressel.kodeeditor.library.compose.cursor.KodeEditorRemoteLabel
 import de.markusressel.kodeeditor.library.compose.layout.EditorLineLayout
 import de.markusressel.kodeeditor.library.compose.layout.KodeEditorLayout
 import de.markusressel.kodeeditor.library.compose.reveal.KodeEditorReveal
@@ -105,7 +106,7 @@ private class RemoteCursorScene(private val rule: ComposeContentTestRule) {
                 gutterColumns = emptyList(),
                 remoteCursors = if (present.value) listOf(jane) else emptyList(),
                 lineWrapping = lineWrapping,
-                remoteCursorLabel = {
+                remoteCursorLabel = KodeEditorRemoteLabel {
                     SideEffect { labelCompositions++ }
                     Box(Modifier.size(10.dp).background(labelColor).testTag(LABEL))
                 },

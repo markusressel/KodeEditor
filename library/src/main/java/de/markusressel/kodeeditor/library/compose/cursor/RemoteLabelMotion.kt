@@ -2,6 +2,7 @@ package de.markusressel.kodeeditor.library.compose.cursor
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
@@ -27,10 +28,10 @@ import de.markusressel.kodeeditor.library.compose.animation.CubicEaseOut
  * Frames are only needed while a label moves or fades. In between, [waitMs] tells when the next one changes, e.g. when
  * its writer rests, so nothing is drawn while a label only waits.
  *
- * @param animates whether cursors glide, otherwise nothing of this moves
+ * @param animating whether cursors glide, otherwise nothing of this moves
  * @param wake asks for frames, [onFrame] is called with each of them until it returns false and [waitMs] is null
  */
-internal class RemoteLabelMotion(private val animates: () -> Boolean, private val wake: () -> Unit) {
+internal class RemoteLabelMotion(private val animating: () -> Boolean, private val wake: () -> Unit) {
 
     private class Label {
         /** whether the label is below its cursor, or goes there */
@@ -62,6 +63,9 @@ internal class RemoteLabelMotion(private val animates: () -> Boolean, private va
         /** until when a signal shows the label, [NOT_STARTED] until the next frame */
         var signaledUntil = NONE
 
+        /** whether a mouse points at the label or its cursor */
+        var hovered = false
+
         var alphaFrom = 1f
         var alphaTarget = 1f
         var alphaStartedAt = NONE
@@ -75,10 +79,26 @@ internal class RemoteLabelMotion(private val animates: () -> Boolean, private va
     /** where the mouse is over the text, null without one */
     var hover by mutableStateOf<Offset?>(null)
 
+    /** how often the first cursor of each user got a new place, a label settles some time after the last one */
+    private val moves = mutableStateMapOf<String, Int>()
+
     /** keeps the labels of [ids] only */
     fun retain(ids: Set<String>) {
         labels.keys.retainAll(ids)
+        moves.keys.filter { it !in ids }.forEach { moves.remove(it) }
     }
+
+    /** @return how often the first cursor of a user got a new place, reading it is told about the next one */
+    fun movesOf(id: String): Int = moves[id] ?: 0
+
+    /** @return whether a mouse points at the label of a user or its cursor, as of its last place */
+    fun isHovered(id: String): Boolean = labels[id]?.hovered == true
+
+    /** @return whether the label of a user is below its cursor, or goes there */
+    fun isBelow(id: String): Boolean = labels[id]?.below == true
+
+    /** @return whether labels move and fade */
+    fun animates(): Boolean = animating()
 
     /**
      * the first cursor of a user got a new place
@@ -87,6 +107,7 @@ internal class RemoteLabelMotion(private val animates: () -> Boolean, private va
      */
     fun moved(id: String, jumped: Boolean) {
         val label = labels.getOrPut(id) { Label() }
+        moves[id] = movesOf(id) + 1
         label.moved = true
         if (jumped) {
             // the place takes the side from it, the run of writing starts anew with the next frame
@@ -178,7 +199,9 @@ internal class RemoteLabelMotion(private val animates: () -> Boolean, private va
             label.alphaFrom = if (visibility == KodeEditorLabelVisibility.Hidden) 0f else 1f
             label.alphaTarget = label.alphaFrom
             label.alphaStartedAt = NONE
-            return if (below) caret.bottom else above
+            val y = if (below) caret.bottom else above
+            label.hovered = isHovered(caret, x, y, width, height)
+            return y
         }
         if (signaled) {
             label.signaledUntil = NOT_STARTED
@@ -209,13 +232,14 @@ internal class RemoteLabelMotion(private val animates: () -> Boolean, private va
             wake()
         }
         val box = Rect(x, y, x + width, y + height)
-        val hovered = hover?.let { box.inflate(HOVER_SLACK).contains(it) || caret.inflate(HOVER_SLACK).contains(it) }
+        val hovered = isHovered(caret, x, y, width, height)
+        label.hovered = hovered
         val steady = !rested && label.runStartedAt >= 0 && now - label.runStartedAt >= STEADY_MS
         val shownBySignal = label.signaledUntil == NOT_STARTED || now <= label.signaledUntil
         val target = when {
             visibility == KodeEditorLabelVisibility.Hidden -> 0f
             visibility == KodeEditorLabelVisibility.Shown -> 1f
-            hovered == true || shownBySignal -> 1f
+            hovered || shownBySignal -> 1f
             // only faded down, a label that comes and goes as it passes the cursor would be noise
             steady || localCaret != null && box.overlaps(localCaret) -> DIM_ALPHA
             else -> 1f
@@ -232,6 +256,12 @@ internal class RemoteLabelMotion(private val animates: () -> Boolean, private va
             wake()
         }
         return y
+    }
+
+    private fun isHovered(caret: Rect, x: Float, y: Float, width: Float, height: Float): Boolean {
+        val at = hover ?: return false
+        return Rect(x, y, x + width, y + height).inflate(HOVER_SLACK).contains(at) ||
+            caret.inflate(HOVER_SLACK).contains(at)
     }
 
     /** @return how visible the label of a user is drawn now */

@@ -124,7 +124,7 @@ internal class RemoteCursorGlides(private val layout: EditorLineLayout, private 
     var durationScale: () -> Float = { 1f }
 
     /** where the labels are and how visible, they move with the frames of the glides */
-    val labels = RemoteLabelMotion(animates = { config != null && durationMs > 0 }, wake = {
+    val labels = RemoteLabelMotion(animating = { config != null && durationMs > 0 }, wake = {
         isGliding = true
         starts++
     })
