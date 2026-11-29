@@ -1,6 +1,7 @@
 package de.markusressel.kodeeditor.library.compose.cursor
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -178,7 +179,8 @@ object KodeEditorLabels {
      * Shows [full] while the user moves their cursor or a mouse points at it, and [compact] once they rest, both on a
      * background of [color]. One morphs into the other in [MORPH_MS]: the background takes the size of the other, its
      * corners round to a circle or back, and the content fades out in the first half and the other one in in the
-     * second, cut to the background. Without [KodeEditorRemoteLabelState.animates] it changes at once.
+     * second, cut to the background. Without [KodeEditorRemoteLabelState.animates] it changes at once. A label of the
+     * app can use it with contents of its own, or build its own morph from [KodeEditorRemoteLabelState.settled].
      *
      * @param modifier the modifier of the label
      * @param state the state of the label
@@ -187,6 +189,7 @@ object KodeEditorLabels {
      * it is a circle
      * @param color the color of the background
      * @param cornerRadius the corners of the background around [full]
+     * @param animationSpec how the morph goes from 0, [full], to 1, [compact], and back
      */
     @Composable
     fun Calm(
@@ -196,12 +199,13 @@ object KodeEditorLabels {
         compact: @Composable (KodeEditorRemoteLabelState) -> Unit,
         color: Color = state.color,
         cornerRadius: Dp = ChipCorner,
+        animationSpec: FiniteAnimationSpec<Float> = tween(MORPH_MS, easing = FastOutSlowInEasing),
     ) {
         val target = if (state.settled && !state.hovered) 1f else 0f
         // read only while placing and drawing, the morph does not compose the label again
         val morph = animateFloatAsState(
             targetValue = target,
-            animationSpec = if (state.animates) tween(MORPH_MS, easing = FastOutSlowInEasing) else snap(),
+            animationSpec = if (state.animates) animationSpec else snap(),
             label = "calm label",
         )
         val corner = with(LocalDensity.current) { cornerRadius.toPx() }
