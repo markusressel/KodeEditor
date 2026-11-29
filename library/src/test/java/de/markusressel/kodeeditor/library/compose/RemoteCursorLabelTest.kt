@@ -274,6 +274,31 @@ class RemoteCursorLabelTest {
     }
 
     @Test
+    fun `the calm label morphs without being composed again for each frame`() {
+        var compositions = 0
+        val calm = KodeEditorRemoteLabel { state ->
+            SideEffect { compositions++ }
+            KodeEditorLabels.Calm(
+                state = state,
+                full = { KodeEditorLabels.NameContent(state = it) },
+                compact = { KodeEditorLabels.CircleContent { KodeEditorLabels.Initials(state = it) } },
+            )
+        }
+        scene.show(glide, scene.tagged(calm))
+        val writing = scene.labelWidth()
+        scene.pass(KodeEditorLabels.SETTLE_MS + 100)
+        val settled = compositions
+        val widths = (0 until 20).map {
+            scene.frame()
+            scene.labelWidth()
+        }
+
+        assertEquals("composed once for the settle only", settled, compositions)
+        assertTrue("narrower frame by frame: $writing $widths", widths.zipWithNext().all { (a, b) -> b <= a })
+        assertTrue("several steps on its way: $widths", widths.distinct().size > 5)
+    }
+
+    @Test
     fun `without an appearance the label settles too, at once`() {
         scene.show(KodeEditorAnimations(appearance = null), scene.tagged(KodeEditorLabels.calm()))
         val writing = scene.labelWidth()

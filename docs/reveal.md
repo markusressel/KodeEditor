@@ -235,8 +235,10 @@ flip around or cover what they write.
 - Without animations, a label takes the side of the first point at each new place of its cursor, and is shown unless
   the app hides it.
 - Settle and shrink: 3000 ms after the last move of the cursor, or after the writer came, the label is settled. The
-  calm default then shrinks the name to a circle with the avatar or the initials in 200 ms, and grows back to the name
-  at once with the next move, or when a mouse points at it. Without animations it changes at once.
+  calm default then morphs the name into a circle with the avatar or the initials in 300 ms with the standard easing,
+  and back with the next move, or when a mouse points at it: the background takes the other size, its corners round to
+  a circle, the name fades out in the first half and the circle's content in in the second. Without animations it
+  changes at once.
 
 What the editor owns and what the app owns:
 

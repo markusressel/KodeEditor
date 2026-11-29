@@ -158,7 +158,8 @@ each.
   the label `animates`. Put what the label needs into `payload`, e.g. the avatar, instead of looking the user up.
 - **Defaults:** `KodeEditorLabels.name()` is the name on a chip, `initials()` a circle with the initials, and
   `calm(avatar)` the name while somebody writes and a circle with the avatar or the initials once they rest, like the
-  web client. They are built from `Calm`, `NameChip`, `Circle` and `Initials`, copy one to make your own.
+  web client. They are built from `Calm` (the morph between two contents), `NameContent`, `CircleContent`, `NameChip`,
+  `Circle` and `Initials`, copy one to make your own.
 - The label is composed again only when one of its values changes, not for a glide or a frame. Read `name`, `color`
   and `payload` rather than `cursor`, which changes with each place. Keep the label in a `val` or `remember` it.
 - A change of what the label shows animates only when `animates` is true, it is false without an appearance and when

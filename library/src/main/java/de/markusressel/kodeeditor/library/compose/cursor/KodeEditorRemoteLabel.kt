@@ -1,6 +1,8 @@
 package de.markusressel.kodeeditor.library.compose.cursor
 
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -24,6 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
@@ -123,8 +129,8 @@ object KodeEditorLabels {
     /** how long a user does not move their cursor before their label settles, the same as in the web client */
     const val SETTLE_MS = 3000L
 
-    /** how long a label takes to grow or shrink */
-    const val RESIZE_MS = 200
+    /** how long the calm label takes to morph between the name and the circle */
+    const val MORPH_MS = 300
 
     /** the text style of the labels */
     val TextStyle = TextStyle(fontSize = 10.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium)
@@ -159,9 +165,9 @@ object KodeEditorLabels {
         val picture = avatar.takeIf { state.payload != null }
         Calm(
             state = state,
-            full = { NameChip(state = it, textStyle = textStyle, avatar = picture) },
+            full = { NameContent(state = it, textStyle = textStyle, avatar = picture) },
             compact = {
-                Circle(state = it) {
+                CircleContent {
                     if (picture != null) picture(it) else Initials(state = it, textStyle = initialsStyle)
                 }
             },
@@ -169,13 +175,18 @@ object KodeEditorLabels {
     }
 
     /**
-     * Shows [full] while the user moves their cursor or a mouse points at it, and [compact] once they rest. The size
-     * changes in [RESIZE_MS], or at once when [KodeEditorRemoteLabelState.animates] is false.
+     * Shows [full] while the user moves their cursor or a mouse points at it, and [compact] once they rest, both on a
+     * background of [color]. One morphs into the other in [MORPH_MS]: the background takes the size of the other, its
+     * corners round to a circle or back, and the content fades out in the first half and the other one in in the
+     * second, cut to the background. Without [KodeEditorRemoteLabelState.animates] it changes at once.
      *
      * @param modifier the modifier of the label
      * @param state the state of the label
-     * @param full what is shown while the user writes
-     * @param compact what is shown while the user rests
+     * @param full what is shown while the user writes, without a background, e.g. [NameContent]
+     * @param compact what is shown while the user rests, without a background, e.g. [CircleContent]. As wide as high,
+     * it is a circle
+     * @param color the color of the background
+     * @param cornerRadius the corners of the background around [full]
      */
     @Composable
     fun Calm(
@@ -183,10 +194,92 @@ object KodeEditorLabels {
         state: KodeEditorRemoteLabelState,
         full: @Composable (KodeEditorRemoteLabelState) -> Unit,
         compact: @Composable (KodeEditorRemoteLabelState) -> Unit,
+        color: Color = state.color,
+        cornerRadius: Dp = ChipCorner,
     ) {
-        val resize = if (state.animates) Modifier.animateContentSize(tween(RESIZE_MS)) else Modifier
-        Box(modifier = modifier.then(resize)) {
-            if (state.settled && !state.hovered) compact(state) else full(state)
+        val target = if (state.settled && !state.hovered) 1f else 0f
+        // read only while placing and drawing, the morph does not compose the label again
+        val morph = animateFloatAsState(
+            targetValue = target,
+            animationSpec = if (state.animates) tween(MORPH_MS, easing = FastOutSlowInEasing) else snap(),
+            label = "calm label",
+        )
+        val corner = with(LocalDensity.current) { cornerRadius.toPx() }
+        Layout(
+            modifier = modifier
+                .graphicsLayer {
+                    shape = RoundedCornerShape(lerp(corner, size.minDimension / 2, morph.value))
+                    clip = true
+                }
+                .drawBehind { drawRect(color) },
+            content = {
+                full(state)
+                compact(state)
+            },
+        ) { measurables, constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val long = measurables[0].measure(loose)
+            val short = measurables[1].measure(loose)
+            val t = morph.value
+            val width = lerp(long.width, short.width, t)
+            val height = lerp(long.height, short.height, t)
+            layout(width, height) {
+                long.placeWithLayer(0, (height - long.height) / 2) { alpha = (1f - 2f * t).coerceIn(0f, 1f) }
+                short.placeWithLayer(0, (height - short.height) / 2) { alpha = (2f * t - 1f).coerceIn(0f, 1f) }
+            }
+        }
+    }
+
+    /**
+     * The name of the user, with their avatar in front of it, without a background, see [NameChip].
+     *
+     * @param modifier the modifier of the content
+     * @param state the state of the label
+     * @param textStyle the style of the name
+     * @param textColor the color of the name, black or white by the color of the user if unspecified
+     * @param padding the space around the name
+     * @param avatar drawn in front of the name, as high as a line of the name, null draws none
+     */
+    @Composable
+    fun NameContent(
+        modifier: Modifier = Modifier,
+        state: KodeEditorRemoteLabelState,
+        textStyle: TextStyle = TextStyle,
+        textColor: Color = Color.Unspecified,
+        padding: PaddingValues = PaddingValues(horizontal = 3.dp),
+        avatar: (@Composable (KodeEditorRemoteLabelState) -> Unit)? = null,
+    ) {
+        Row(modifier = modifier.padding(padding), verticalAlignment = Alignment.CenterVertically) {
+            if (avatar != null) {
+                Box(modifier = Modifier.padding(vertical = 1.dp).size(lineSize(textStyle) - 2.dp).clip(CircleShape)) {
+                    avatar(state)
+                }
+                Spacer(modifier = Modifier.width(2.dp))
+            }
+            BasicText(
+                text = state.name,
+                style = textStyle.copy(color = textColor.takeIf { it.isSpecified } ?: contentColorOf(state.color)),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+
+    /**
+     * What a circle shows, centered in a square as high as a line of the labels, without a background, see [Circle].
+     *
+     * @param modifier the modifier of the content
+     * @param size the side of the square
+     * @param content drawn in the middle, cut to the circle
+     */
+    @Composable
+    fun CircleContent(
+        modifier: Modifier = Modifier,
+        size: Dp = lineSize(TextStyle),
+        content: @Composable () -> Unit,
+    ) {
+        Box(modifier = modifier.size(size).clip(CircleShape), contentAlignment = Alignment.Center) {
+            content()
         }
     }
 
@@ -207,27 +300,18 @@ object KodeEditorLabels {
         state: KodeEditorRemoteLabelState,
         textStyle: TextStyle = TextStyle,
         textColor: Color = Color.Unspecified,
-        shape: Shape = ChipShape,
+        shape: Shape = RoundedCornerShape(ChipCorner),
         padding: PaddingValues = PaddingValues(horizontal = 3.dp),
         avatar: (@Composable (KodeEditorRemoteLabelState) -> Unit)? = null,
     ) {
-        Row(
-            modifier = modifier.background(state.color, shape).padding(padding),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (avatar != null) {
-                Box(modifier = Modifier.padding(vertical = 1.dp).size(lineSize(textStyle) - 2.dp).clip(CircleShape)) {
-                    avatar(state)
-                }
-                Spacer(modifier = Modifier.width(2.dp))
-            }
-            BasicText(
-                text = state.name,
-                style = textStyle.copy(color = textColor.takeIf { it.isSpecified } ?: contentColorOf(state.color)),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        NameContent(
+            modifier = modifier.background(state.color, shape),
+            state = state,
+            textStyle = textStyle,
+            textColor = textColor,
+            padding = padding,
+            avatar = avatar,
+        )
     }
 
     /**
@@ -245,10 +329,7 @@ object KodeEditorLabels {
         size: Dp = lineSize(TextStyle),
         content: @Composable () -> Unit,
     ) {
-        Box(
-            modifier = modifier.size(size).clip(CircleShape).background(state.color),
-            contentAlignment = Alignment.Center,
-        ) {
+        CircleContent(modifier = modifier.background(state.color, CircleShape), size = size) {
             content()
         }
     }
@@ -286,7 +367,8 @@ object KodeEditorLabels {
     /** @return black or white, whichever is easier to read on [background] */
     fun contentColorOf(background: Color): Color = if (background.luminance() > 0.4f) Color.Black else Color.White
 
-    private val ChipShape = RoundedCornerShape(3.dp)
+    /** the corners of the chip of a name */
+    private val ChipCorner = 3.dp
 
     /** the height of a line of [textStyle] */
     @Composable

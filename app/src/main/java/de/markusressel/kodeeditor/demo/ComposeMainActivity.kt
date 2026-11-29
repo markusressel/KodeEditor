@@ -456,9 +456,9 @@ private val DemoLabel = KodeEditorRemoteLabel { state ->
     val avatar: (@Composable (KodeEditorRemoteLabelState) -> Unit)? = emoji?.let { shown -> { Emoji(shown) } }
     KodeEditorLabels.Calm(
         state = state,
-        full = { KodeEditorLabels.NameChip(state = it, avatar = avatar) },
+        full = { KodeEditorLabels.NameContent(state = it, avatar = avatar) },
         compact = {
-            KodeEditorLabels.Circle(state = it) {
+            KodeEditorLabels.CircleContent {
                 if (emoji != null) Emoji(emoji) else KodeEditorLabels.Initials(state = it)
             }
         },
