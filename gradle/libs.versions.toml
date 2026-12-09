@@ -14,7 +14,7 @@ robolectric = "4.18.1"
 kotlin = "2.5.0"
 kotlinCoroutinesCore = "1.11.0"
 kotlinCoroutinesAndroid = "1.11.0"
-kodehighlighter = "7.2.0"
+kodehighlighter = "7.3.0"
 ksp = "2.3.15"
 
 
