@@ -1,0 +1,8 @@
+<!-- The code symbol of Lucide (code-xml, ISC license), in the orange of a Markdown heading in the editor (#FF6D00)
+     and the teal of the demo app's launcher icon (#26A69A) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.25"
+     stroke-linecap="round" stroke-linejoin="round">
+  <path d="m18 16 4-4-4-4" stroke="#FF6D00"/>
+  <path d="m6 8-4 4 4 4" stroke="#FF6D00"/>
+  <path d="m14.5 4-5 16" stroke="#26A69A"/>
+</svg>
