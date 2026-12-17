@@ -1,6 +1,6 @@
 # Showcase
 
-The animation at the top of the README, `screenshot/KodeEditor.webp`, shows what KodeEditor can do. The demo app plays
+The animation at the top of the README, `docs/images/KodeEditor.webp`, shows what KodeEditor can do. The demo app plays
 it by itself, and `scripts/showcase.sh` records it, so it can be made again after a change without anybody touching the
 device.
 
@@ -32,7 +32,7 @@ The library features it shows:
 
 | What         | Value                                                                                     |
 |--------------|-------------------------------------------------------------------------------------------|
-| File         | `screenshot/KodeEditor.webp`, an animated WebP that loops                                 |
+| File         | `docs/images/KodeEditor.webp`, an animated WebP that loops                                |
 | Size         | 480 x 1066 px, the whole screen of the device scaled down                                 |
 | Frame rate   | 15 fps, identical frames are merged                                                       |
 | Duration     | about 15 s                                                                                |
@@ -62,7 +62,7 @@ Needs `adb` and `ffmpeg` with `libwebp_anim` (`ffmpeg -encoders | grep webp`), a
 # start the emulator without a window, or in Android Studio
 ~/Android/Sdk/emulator/emulator -avd Resizable_Experimental -no-window -no-audio -no-snapshot-save -no-boot-anim &
 
-scripts/showcase.sh                 # writes screenshot/KodeEditor.webp
+scripts/showcase.sh                 # writes docs/images/KodeEditor.webp
 KEEP_RAW=1 scripts/showcase.sh      # also keeps the raw MP4 next to it
 ANDROID_SERIAL=emulator-5556 scripts/showcase.sh /tmp/try.webp
 ```

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Records the README animation of KodeEditor, see docs/showcase.md.
+# Records the README animation of KodeEditor, see docs/development/showcase.md.
 #
 # Usage: scripts/showcase.sh [output]
-#   output: the animated WebP to write, default screenshot/KodeEditor.webp
+#   output: the animated WebP to write, default docs/images/KodeEditor.webp
 #
 # Environment:
 #   ANDROID_SERIAL  the device to record on, default the first emulator. Only use an emulator: this changes its
@@ -11,12 +11,12 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-OUTPUT="${1:-screenshot/KodeEditor.webp}"
+OUTPUT="${1:-docs/images/KodeEditor.webp}"
 PACKAGE="de.markusressel.kodeeditor.local"
 ACTIVITY="de.markusressel.kodeeditor.demo.ComposeMainActivity"
 LOG_TAG="KodeEditorShowcase"
 
-# what the animation looks like, docs/showcase.md explains the values
+# what the animation looks like, docs/development/showcase.md explains the values
 SIZE="1080x2400"
 DENSITY=420
 WIDTH=480

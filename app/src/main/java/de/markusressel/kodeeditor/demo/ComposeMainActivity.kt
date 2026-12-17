@@ -492,7 +492,10 @@ private const val JANE_INTERVAL_MS = 90L
 /** how far the text of the agent and Jane rises into its place in the showcase */
 private const val SHOWCASE_SLIDE_DP = 4
 
-/** the appear duration the README animation was recorded with, for slow and fast text, see docs/showcase.md */
+/**
+ * the appear duration the README animation was recorded with, for slow and fast text, see
+ * docs/development/showcase.md
+ */
 private const val SHOWCASE_APPEAR_MS = 250
 
 @Preview(showBackground = true)
