@@ -1,0 +1,2211 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A fast code editor for Jetpack Compose, with syntax highlighting, line wrapping and pinch to zoom">
+      
+      
+        <meta name="author" content="Markus Ressel">
+      
+      
+        <link rel="canonical" href="https://markusressel.github.io/KodeEditor/latest/reveal/">
+      
+      
+      
+      
+        <link rel="prev" href="../development/">
+      
+      
+        <link rel="next" href="../typing-pattern/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/logo.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Revealing text in chunks - KodeEditor</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="KodeEditor" class="md-header__button md-logo" aria-label="KodeEditor" data-md-component="logo">
+      
+  <img src="../images/logo.svg" alt="KodeEditor">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            KodeEditor
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Revealing text in chunks
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/markusressel/KodeEditor" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/KodeEditor
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="KodeEditor" class="md-nav__button md-logo" aria-label="KodeEditor" data-md-component="logo">
+      
+  <img src="../images/logo.svg" alt="KodeEditor">
+
+    </a>
+    KodeEditor
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/markusressel/KodeEditor" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/KodeEditor
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/first-editor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your first editor
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../usage/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Usage
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/highlighting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Highlighting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/colors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Colors and text style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Zoom and scrolling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/gutter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The bar next to the text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/decorations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Line decorations and overlay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/folding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Folding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Search
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/keyboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Keyboard
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/animations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Animations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/others/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Others in the editor
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/collaboration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Users, typists and agents
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/following/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following a preview or a cursor
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/markers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Warnings and bookmarks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A language of your own
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Public API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/demo-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Demo app
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/view-editor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The View based editor
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revealing text in chunks
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revealing text in chunks
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rules
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#queue-r1-one-per-writer-a-chunk-is-hidden-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Queue (R1): one per writer, a chunk is hidden at once
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#head-r2-it-walks-the-queue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Head (R2): it walks the queue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#speed-r3-how-much-is-shown-per-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Speed (R3): how much is shown per frame
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fade-in-r4-each-piece-appears" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fade-in (R4): each piece appears
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cursor-glide-r5-the-cursor-glides-with-its-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cursor glide (R5): the cursor glides with its speed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slide-r6-the-text-behind-the-chunk-slides" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Slide (R6): the text behind the chunk slides
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#caret-cut-r7-nothing-shows-ahead-of-the-cursor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Caret cut (R7): nothing shows ahead of the cursor
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrap-carry-r8-a-word-goes-over-the-wrap-like-a-typed-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wrap carry (R8): a word goes over the wrap like a typed one
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calm-label-r9-the-name-of-a-writer-does-not-get-in-the-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Calm label (R9): the name of a writer does not get in the way
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes-of-the-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changes of the user
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-view-stays-where-the-user-looks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The view stays where the user looks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../typing-pattern/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How a person types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Showcase
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/markusressel/KodeEditor/releases" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Releases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rules
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#queue-r1-one-per-writer-a-chunk-is-hidden-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Queue (R1): one per writer, a chunk is hidden at once
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#head-r2-it-walks-the-queue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Head (R2): it walks the queue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#speed-r3-how-much-is-shown-per-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Speed (R3): how much is shown per frame
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fade-in-r4-each-piece-appears" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fade-in (R4): each piece appears
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cursor-glide-r5-the-cursor-glides-with-its-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cursor glide (R5): the cursor glides with its speed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slide-r6-the-text-behind-the-chunk-slides" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Slide (R6): the text behind the chunk slides
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#caret-cut-r7-nothing-shows-ahead-of-the-cursor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Caret cut (R7): nothing shows ahead of the cursor
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wrap-carry-r8-a-word-goes-over-the-wrap-like-a-typed-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wrap carry (R8): a word goes over the wrap like a typed one
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calm-label-r9-the-name-of-a-writer-does-not-get-in-the-way" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Calm label (R9): the name of a writer does not get in the way
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes-of-the-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changes of the user
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-view-stays-where-the-user-looks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The view stays where the user looks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="./.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../development/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Development
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/markusressel/KodeEditor/edit/master/docs/reveal.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="revealing-text-that-arrives-in-chunks">Revealing text that arrives in chunks<a class="headerlink" href="#revealing-text-that-arrives-in-chunks" title="Permanent link">&para;</a></h1>
+<p>How KodeEditor shows text that somebody else writes in chunks, like an agent, as if it was typed: <code>KodeEditorReveal</code>
+for the text, and the gliding cursor at its head. The MkDocsEditor Android app and the web client follow the same
+rules with the same numbers, so an agent looks the same everywhere.</p>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<div class="language-kotlin highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// one per writer, the tag tells its hidden and appearing text apart from that of others</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kd">val</span><span class="w"> </span><span class="nv">reveal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rememberKodeEditorReveal</span><span class="p">(</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">tag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"agent"</span><span class="p">)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">reveal</span><span class="p">.</span><span class="na">insert</span><span class="p">(</span><span class="n">position</span><span class="p">,</span><span class="w"> </span><span class="n">chunk</span><span class="p">)</span><span class="w"> </span><span class="c1">// inserts the chunk hidden, with applyRemote</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">reveal</span><span class="p">.</span><span class="na">head</span><span class="w">                    </span><span class="c1">// where the text is revealed, null when nothing is hidden</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">reveal</span><span class="p">.</span><span class="na">end</span><span class="w">                     </span><span class="c1">// where the text revealed last ends, for the cursor between chunks</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">reveal</span><span class="p">.</span><span class="na">isRevealing</span><span class="w">             </span><span class="c1">// whether text is hidden</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">reveal</span><span class="p">.</span><span class="na">hiddenLength</span><span class="w">            </span><span class="c1">// how many characters are hidden</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">reveal</span><span class="p">.</span><span class="na">stop</span><span class="p">()</span><span class="w">                  </span><span class="c1">// shows all hidden text at once</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">reveal</span><span class="p">.</span><span class="na">layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">layout</span><span class="w">         </span><span class="c1">// from KodeEditor(onTextLayout), shows collapsed parts as a whole</span>
+</span></code></pre></div>
+<p><code>KodeEditorReveal(state, tag = "reveal", minCharsPerSecond = 60f, catchUpMs = 4000)</code> can also be created directly, e.g.
+next to a view model, then the app runs <code>keepRevealing()</code> in a coroutine of the composition, which
+<code>rememberKodeEditorReveal</code> does.</p>
+<ul>
+<li><code>keepRevealing()</code> waits for frames with the <code>MonotonicFrameClock</code> of its coroutine, so a test can run it with a clock
+  of its own.</li>
+<li>It can be cancelled and run again, e.g. on rotation: the hidden text, the speed and the carry stay.</li>
+<li><code>insert</code> works while it does not run, the text stays hidden until it runs again or <code>stop()</code> is called. Changes that
+  show the hidden text (the queue, R1) are only noticed while it runs, so call <code>stop()</code> when the editor goes away.</li>
+<li><code>insert</code> and <code>applyRemote</code> can be mixed in one call on the main thread, no frame comes in between.</li>
+<li>The reveal keeps all range styles that are not its own. An app that sets its own range styles must keep those of the
+  reveal (their tag starts with the tag of the reveal), or their text shows at once. Two reveals keep each other's.</li>
+</ul>
+<h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<h3 id="queue-r1-one-per-writer-a-chunk-is-hidden-at-once">Queue (R1): one per writer, a chunk is hidden at once<a class="headerlink" href="#queue-r1-one-per-writer-a-chunk-is-hidden-at-once" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A chunk is inserted into the text at once, and hidden in the same change, so no frame shows it. KodeEditor hides it
+  with a transparent range style, so it keeps its space and the text below does not move.</li>
+<li>The chunks of a writer wait in a queue, in the order they arrive.</li>
+<li>A new chunk never shows what is still hidden. Only a change of the user and <code>stop()</code> show all of it at once.</li>
+<li>A chunk right behind the end of the newest hidden chunk joins it. A chunk inside hidden text joins that text. Any
+  other chunk is a new entry at the end of the queue, also one right at the start of hidden text.</li>
+<li>Nobody types into hidden text: a change of the user anywhere, and a change of anybody else inside the hidden text or
+  right at its start or end, shows all hidden text of that writer at once and ends its appearing, like <code>stop()</code>.</li>
+<li>The user can work in the text that is revealed: a cursor that the user puts into it, or a selection that covers part
+  of it, shows all hidden text of that writer at once and ends its appearing, like <code>stop()</code>. The text that is revealed
+  is the hidden text and the text of that writer that still appears, as one where they touch, e.g. from where the last
+  chunk started to appear to the end of what is hidden. Into it means between its start and its end, also at the head,
+  and with a tap into the empty space hidden text keeps. A cursor right at the start or the end of it, and a cursor
+  that only moves with the changes of the text, show nothing.</li>
+<li>Other changes move the hidden text, like range styles: text inserted in front of it moves it.</li>
+<li>Only a pure insert of the writer is a chunk. The new text of a replace, also one of the writer, shows at once and
+  appears like the text of others (<code>applyRemote(appear = true)</code>), and finishes the reveal if it touches hidden text.</li>
+</ul>
+<h3 id="head-r2-it-walks-the-queue">Head (R2): it walks the queue<a class="headerlink" href="#head-r2-it-walks-the-queue" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The head is the start of the hidden text of the first entry of the queue. When that entry is all shown, the head goes
+  on to the start of the next one, in the same frame if there are steps left.</li>
+<li>The cursor of the writer is at the head. It is a remote cursor like any other, so it glides (cursor glide, R5).</li>
+<li>Between chunks, while nothing is hidden, the cursor of a writer who still writes stays at the end of the text that was
+  revealed last (<code>end</code>), instead of going away and coming back with the next chunk. The app knows when the writer is
+  done and removes the cursor then. <code>stop()</code> moves the end to the end of what it shows, so a change of the user does
+  not take the cursor away either.</li>
+</ul>
+<h3 id="speed-r3-how-much-is-shown-per-frame">Speed (R3): how much is shown per frame<a class="headerlink" href="#speed-r3-how-much-is-shown-per-frame" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each frame reveals <code>rate × elapsed</code> characters, with <code>elapsed</code> the time since the frame before. The fraction that is
+  left is carried to the next frame. The first frame after a rest counts as 16 ms, so a chunk starts to show at once.</li>
+<li>When a chunk arrives: <code>target = max(target, 60, hidden × 1000 / (4000 - 150))</code> characters per second, with <code>hidden</code>
+  all hidden characters of the writer, the new chunk included. The target never drops while text is hidden, and goes
+  back to 0 with the rate and the carry when nothing is hidden anymore.</li>
+<li>From a rest, <code>rate = target</code> at once. While text is revealed, the rate gets there smoothly instead of jumping:
+  <code>rate += (target - rate) × min(1, elapsed / 150)</code> in each frame. The 150 ms less in the target make up for it.</li>
+<li>So all text that is hidden when a chunk arrives is shown within 4 s at the most, and text that arrives at 60
+  characters per second or slower is revealed at 60 characters per second, about one in each frame.</li>
+<li>Why the rate does not drop: with <code>rate = max(60, hidden / 4 s)</code> taken anew in each frame, the hidden text shrinks
+  exponentially, and 1,000 hidden characters would take about 10 s instead of 4 s.</li>
+<li>A collapsed part, like a folded link or folded lines, counts as one character and shows as a whole.</li>
+<li>With animations off (a duration scale of 0), all hidden text shows at once.</li>
+</ul>
+<h3 id="fade-in-r4-each-piece-appears">Fade-in (R4): each piece appears<a class="headerlink" href="#fade-in-r4-each-piece-appears" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The characters revealed in a frame appear as one piece, with the appearance animation of the editor
+  (<code>KodeEditorAppearance</code>), if it has one.</li>
+<li>A new chunk does not end the pieces that are still appearing. Only <code>stop()</code> and a change of the user end them, with
+  <code>finishAppearing(tag)</code>.</li>
+<li>How long a piece takes to appear depends on how fast its writer writes, so a lot of text at once is smoothed more
+  and slow text still shows soon:</li>
+<li>Each writer (the tag of the reveal, or <code>appearTag</code> of <code>applyRemote</code>) has a rate: in the first frame a piece is
+    drawn in, <code>rate = rate × e^(-elapsed / 1000 ms) + chars</code>, with <code>elapsed</code> the time since that writer's last piece
+    and <code>chars</code> the characters of the pieces of that frame. So text that comes at r characters per second for a while
+    has a rate of r, and one burst only nudges it.</li>
+<li>The piece gets <code>duration = durationMs + (maxDurationMs - durationMs) × clamp((rate - 10) / (120 - 10), 0, 1)</code>
+    (<code>slowCharsPerSecond</code> 10, <code>fastCharsPerSecond</code> 120), and keeps it. So no alpha changes afterwards.</li>
+<li>Defaults: <code>durationMs</code> 320 ms, <code>maxDurationMs</code> 1000 ms. A person typing (about 7 characters per second) gets
+    320 ms, a reveal at its slowest (60 per second) about 630 ms, a reveal that catches up (120 per second or more)
+    1000 ms. 320 ms is the shortest with the 0.1 below: the first frame of a piece reaches <code>1 - (1 - 16/320)² ≈ 0.098</code>.</li>
+<li>The alpha of a piece is <code>1 - (1 - p)²</code> with <code>p = time since the piece came / duration</code> (ease-out quadratic: fast at
+  first, so new text does not stay invisible for long, then slower until it is fully visible). Each piece has its own
+  start, so pieces one behind the other differ by about one frame of the curve.</li>
+<li>Per character, not per piece: the pieces one behind the other in a row are drawn in one layer, with an alpha that
+  goes in a straight line from the middle of one piece to the middle of the next (a horizontal gradient). As a piece is
+  one or two characters at about one per frame, each character gets about the alpha of its own arrival, and there is no
+  edge between pieces. With a slide (<code>KodeEditorAppearance.slide</code>), each piece is drawn in a layer of its own instead.</li>
+<li>No piece is shown at once before it appeared, however long the text that appears is. Only with more than
+  <code>maxRanges</code> (256) appearing pieces, the two pieces one behind the other of the same writer whose alphas are the
+  closest become one, with the alpha of the more visible one. So a character gets visible by that difference at once,
+  which is tiny with that many pieces. Without such neighbours, the most visible piece is shown at once.</li>
+<li>So no character's alpha changes by more than 0.1 from one frame to the next, at 500 and 1000 ms, for typing and for
+  reveals, and while a writer gets faster and slower again. Pieces next to each other with different durations differ
+  a little in alpha, which the gradient smooths. A reveal has about one piece per frame alive, about 31 at 500 ms and 63 at 1000 ms, far
+  below 256.</li>
+</ul>
+<h3 id="cursor-glide-r5-the-cursor-glides-with-its-speed">Cursor glide (R5): the cursor glides with its speed<a class="headerlink" href="#cursor-glide-r5-the-cursor-glides-with-its-speed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A cursor glides from where it is drawn to its new place in 120 ms (<code>KodeEditorCursorGlide.durationMs</code>) if the move
+  fits: in its row by at most 0.4 × the width of the text, to the row above or below by at most 3 line heights.
+  Anything else jumps, except at the head of a reveal over a wrap or a line break, see the wrap carry (R8).</li>
+<li>A cursor at rest glides with the cubic ease-out: <code>d(t) = d0 × (1 - t)³</code>, with <code>d0</code> how far it is drawn from its new
+  place at the start, and <code>t</code> from 0 to 1 over the duration <code>T</code>.</li>
+<li>A cursor that gets a new place while it glides, as at the head of a reveal, starts a new glide from where it is drawn
+  in the current frame and keeps its speed: <code>d(t) = h00(t) × d0 + h10(t) × T × v0</code>, with <code>h00 = 2t³ - 3t² + 1</code> and
+  <code>h10 = t³ - 2t² + t</code> (a cubic Hermite curve that stops at its place). <code>v0</code> is its current speed projected onto the
+  direction to the new place, clamped to <code>[0, 3 × |d0| / T]</code>. The upper end is the start speed of the ease-out, which
+  is the same curve with <code>v0 = -3 × d0 / T</code>, so it never shoots past its place or swings sideways.</li>
+<li>Catching up: a glide that starts while one runs takes <code>clamp(1.5 × time since the last new place, 32, 120)</code> ms.
+  A cursor that gets a new place within 90 ms after its glide ended catches up the same way. If that glide ended at
+  most 20 ms before the frame, the new one starts in that frame, otherwise one frame (16 ms) earlier, so it moves in
+  its first frame already. A jump forgets the time of the last new place.</li>
+<li>Even typing glide (R5b): a step of at most 3 characters in the same row, at most 250 ms after the last new place of
+  the cursor, glides at an even speed (linear) from where the cursor is drawn, for <code>clamp(1.5 × interval, 32, 250)</code> ms.
+  The interval is the time between its steps, smoothed: the first step of a run takes the time since the last new place,
+  each one after it <code>interval + 0.3 × (time since the last new place - interval)</code>. The factor 1.5 keeps it on its way
+  when the next step comes, so it does not stop and start again at each one. So the cursor of somebody who types keeps
+  moving between their keys instead of starting fast and stopping at each one ("pumping"). It ends about one key
+  interval behind. The first step after a rest, and every larger move, keep the rules above. For a reveal at about one
+  character per frame this is a glide of 32 ms, about 1 character behind the head.</li>
+<li>Crisp slow typing (R5c): the speed of the typing decides the curve and the time of such a step. With
+  <code>crisp = clamp((interval - 100) / (200 - 100), 0, 1)</code>:</li>
+<li>the time is <code>lerp(clamp(1.5 × interval, 32, 250), 100, crisp)</code> ms;</li>
+<li>the way at the part <code>t</code> of it is <code>lerp(t, 1 - (1 - t)³, crisp)</code>, an even glide blended with the cubic ease-out.
+  So fast typing (keys at most 100 ms apart) glides on evenly as above, and slow typing (200 ms or more) takes quick
+  steps of 100 ms that slow down at their place, like a single key. In between, both blend, so a typist who gets
+  faster or slower changes smoothly, without a jump of the cursor. Each step starts from where the cursor is drawn.</li>
+<li>Speed and cursor glide (R3 and R5) go together: revealed per frame at about one character, the cursor stays about 1 to
+  1.5 characters behind the head with an even speed. Revealed in steps of several characters, the Hermite glide is
+  smooth but lags more, about 6 characters at 8 characters every 32 ms.</li>
+</ul>
+<h3 id="slide-r6-the-text-behind-the-chunk-slides">Slide (R6): the text behind the chunk slides<a class="headerlink" href="#slide-r6-the-text-behind-the-chunk-slides" title="Permanent link">&para;</a></h3>
+<ul>
+<li>With an appearance, the text behind text that somebody else inserted, removed or replaced slides to its new place in
+  120 ms with the cubic ease-out, into the next rows too when the line breaks anew. As a chunk is hidden but keeps its
+  space, this happens when it arrives. Removed text is gone at once, the text behind it closes the gap.</li>
+<li>A slide that starts while one runs starts from where the text is drawn, so the text never jumps: the one before
+  stops where it is, and the new one takes the text on from there to its new place.</li>
+<li>Typing slide (R6b): an insertion of at most 3 characters right behind the one before, at most 250 ms after it, slides
+  at an even speed (linear) for <code>clamp(1.5 × interval, 32, 250)</code> ms, with the time between the keys smoothed like in the
+  even typing glide (R5b). It starts a frame (16 ms) early, so the text does not stand still for a frame at each key. A
+  step of crisp slow typing (R5c) starts less early, <code>16 × (1 - crisp)</code> ms, so a step of slow typing starts at once. A
+  cursor at the end of the insertion is drawn where the text behind it is drawn on its way, so the text behind the
+  cursor of somebody who types moves exactly with their cursor, at the even speed of the even typing glide (R5b). The
+  time and the curve follow crisp slow typing (R5c), with the same numbers, so slow typing moves the text behind the
+  cursor in crisp steps too.</li>
+<li>While the text behind a key or a backspace slides, a cursor at the end of the change glides no extra way of its
+  own: the slide carries it. So the cursor and the text behind it stay together whatever the curve.</li>
+<li>The same for backspace: a removal of at most 3 characters right in front of where the cursor was after the change
+  before (the end of an insertion, the start of a removal), at most 250 ms after it, slides at an even speed to the
+  left, with the same times. An insertion right after a removal at the same place is typed on too. So a typo that is
+  removed and typed again moves the cursor and the text behind it back and forth without a jump.</li>
+<li>"The one before" is the last change that ended at that place. KodeEditor remembers where the last changes of the
+  last 4 writers ended, and moves these places with the text, so somebody who types keeps typing on while others
+  write elsewhere, e.g. an agent.</li>
+<li>Chunks of an agent are no typing: each chunk slides once, in 120 ms, when it arrives, and nothing moves while it is
+  revealed.</li>
+<li>Only the changes of others slide, those of the user are where they are at once.</li>
+</ul>
+<h3 id="caret-cut-r7-nothing-shows-ahead-of-the-cursor">Caret cut (R7): nothing shows ahead of the cursor<a class="headerlink" href="#caret-cut-r7-nothing-shows-ahead-of-the-cursor" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Appearing text that ends at the place of a remote cursor (several pieces one behind the other, and pieces right
+  behind that place, whose cursor update comes a frame later) is drawn only left of where that cursor's caret is drawn
+  in its row, and not at all in later rows. So a character shows exactly when the caret has passed it, also while the
+  caret lags behind the head of a reveal, and the fade only sets the alpha of what the caret has passed.</li>
+<li>Where no shown text follows in the row (the end of the row, or hidden text), the cut reaches half a line height
+  further, so the part of a letter that reaches beyond its place is cut too.</li>
+<li>Apps should apply the cursor of a person together with their change of the text, in one call before the next frame,
+  so the insertion and the cursor that caused it are drawn together.</li>
+</ul>
+<h3 id="wrap-carry-r8-a-word-goes-over-the-wrap-like-a-typed-one">Wrap carry (R8): a word goes over the wrap like a typed one<a class="headerlink" href="#wrap-carry-r8-a-word-goes-over-the-wrap-like-a-typed-one" title="Permanent link">&para;</a></h3>
+<p>A chunk keeps its room from the start (queue, R1), so its rows are broken as if all of it was there: a word that does
+not fit at the end of a row already starts the next one. Somebody who types puts the beginning of such a word at the end
+of the row, and only when it does not fit anymore does it go to the next row, with the cursor at its end. The reveal
+does the same:</p>
+<ul>
+<li>While the revealed part of the word at the start of a row that continues a wrapped line fits behind the end of the row
+  above (within the wrap width), it is drawn there, and the cursor at its end is drawn there too. So the cursor glides
+  on in its row with the even typing glide (R5b) instead of jumping to the next row before any of the word shows.</li>
+<li>When it does not fit anymore, or the head leaves the word, the word slides to its place at the start of its row in the
+  time of a slide (R6, 120 ms) with the cubic ease-out, and carries the cursor with it. The rest of the row stays.</li>
+<li>After a revealed line break only the cursor glides that way, from the end of the line above to the start of the new
+  line, in the same time. The text stays at its place.</li>
+<li>Only text that appears is carried: the word from the start of its row to the head, or the line break, must still be
+  fading in. Text that was there before never moves. Without wrapping, without an appearance or with animations off,
+  nothing is carried.</li>
+<li>Hit tests use the place of the text in its row. What is drawn uses where it is drawn, also the cursors, so a cursor
+  in the carried word is drawn with it. The caret cut (R7) cuts the carried word in its own row, at where the caret
+  would be there.</li>
+</ul>
+<h3 id="calm-label-r9-the-name-of-a-writer-does-not-get-in-the-way">Calm label (R9): the name of a writer does not get in the way<a class="headerlink" href="#calm-label-r9-the-name-of-a-writer-does-not-get-in-the-way" title="Permanent link">&para;</a></h3>
+<p>The label with the name of a writer sits at their first cursor. While somebody writes fast, like an agent, it must not
+flip around or cover what they write.</p>
+<ul>
+<li>The place: above the cursor. Below it on the first row, where there is no room above, and at the start of a row that
+  continues a wrapped line, where it would cover what was just written in the row above. It stays inside the right
+  edge of the visible text while its cursor is in view.</li>
+<li>Keep the side: a label goes below at once when it must, but back above only when its writer rested, that is got no new
+  place for 2000 ms, or when their cursor jumps instead of gliding. That is longer than the pauses of an agent between
+  bursts of chunks, so the label does not come and go with each of them. So a writer who wraps rows quickly moves the
+  label below once, and it goes back above after they stop.</li>
+<li>A change of the side moves the label in 120 ms with the cubic ease-out, from where it is drawn. A jump of the cursor
+  takes the label with it at once, on the side its new place needs.</li>
+<li>Fade down: after 1000 ms of writing without a rest, the label fades to an alpha of 0.35 in 200 ms. The cursor still
+  shows who writes. The label shows fully again, in 200 ms, after a rest, a jump, or when the cursor comes into view.</li>
+<li>A label that covers the cursor of the user fades down the same way, and back up when it does not cover it anymore.
+  Not out: a label that comes and goes as it passes the cursor would be noise.</li>
+<li>With a mouse, a pointer over a label or its cursor (8 px around them) shows it fully. Touch has no hover, there the
+  rules above are all.</li>
+<li>The app decides too: a label can be shown by these rules (<code>Auto</code>), always (<code>Shown</code>) or never (<code>Hidden</code>), and a signal
+  of the app shows it fully for 1500 ms, e.g. when the user picks the writer in a list. Each change fades in 200 ms.</li>
+<li>A writer who comes fades in, with their cursor and label, in 200 ms, and fades out in 200 ms when they leave. One who
+  comes back while fading out fades in again from where they are, never at once.</li>
+<li>Without animations, a label takes the side of the first point at each new place of its cursor, and is shown unless
+  the app hides it.</li>
+<li>Settle and shrink: 3000 ms after the label was last shown in full, the label is settled, also while its writer
+  writes on. It is shown in full when the writer comes, jumps, comes into view, when a mouse points at it (the time
+  counts from when the mouse leaves) and with a signal of the app, not for a move that glides. Without animations a
+  move is not a jump here. The calm default then morphs the name into a circle with the avatar or the initials in
+  300 ms with the standard easing, and back while a mouse points at it or when the label is not settled anymore: the
+  background takes the other size, its corners round to a circle, the name fades out in the first half and the
+  circle's content in in the second. Without animations it changes at once.</li>
+</ul>
+<p>What the editor owns and what the app owns:</p>
+<ul>
+<li>The editor owns where the label is and how visible: the side, the right edge, the move between the sides, the fades,
+  the hover, <code>labelVisibility</code> and <code>labelSignal</code>, and the timer of the settling. The label never changes how the
+  cursor glides.</li>
+<li>The app decides when a label is settled, with a rule (<code>KodeEditorSettleRule</code>). It gets the time since the last move,
+  since the label was last shown in full, and whether a mouse points at it, and returns how long it is until the
+  label settles, or never. The editor asks it when one of these events happens and once more at the time it
+  returned, never in each frame. <code>afterShown(3000)</code> is the rule above and the default, <code>afterRest(3000)</code> settles
+  3000 ms after the last move instead, <code>Never</code> and <code>Always</code> and the combinations <code>earliest</code> and <code>latest</code> are there too.</li>
+<li>The app owns what the label draws, through the label slot (<code>KodeEditorRemoteLabel</code>). The slot gets the user (id,
+  name, color, the payload of the app), whether they are settled, when the user last moved and the label was last
+  shown in full (<code>movedAtMs</code>, <code>shownAtMs</code>), whether it is hovered and below the cursor, and whether it may animate. It gets at most the width of the visible text. It is composed again
+  only when one of these changes, not for a glide or a frame. <code>KodeEditorLabels</code> has the name, the initials and the
+  calm default, built from the same parts.</li>
+</ul>
+<h2 id="changes-of-the-user">Changes of the user<a class="headerlink" href="#changes-of-the-user" title="Permanent link">&para;</a></h2>
+<p>The user's own typing never animates: no cursor glide, no slide, no fade, also not with the keyboard (IME) or while
+dragging a selection. The cursor and the text at it are where they belong in the same frame.</p>
+<p>Big changes of the user animate, so it is easy to see what they changed. This is on by default
+(<code>KodeEditorAppearance(local = KodeEditorLocalAnimations())</code>), <code>local = null</code> or <code>bigChanges = false</code> turns it off:</p>
+<ul>
+<li>Paste (the text menu and Ctrl+V), undo, redo, and replacing with <code>KodeEditorSearch.replaceCurrent</code> and <code>replaceAll</code>.</li>
+<li>The text behind the change slides to its new place like with the changes of others (slide, R6), in 120 ms with the
+  cubic ease-out, also across rows.</li>
+<li>The inserted or restored text fades in, in <code>appearMs</code> (400 ms), with the alpha curve of the fade-in (R4). <code>replaceAll</code>
+  is one change from the first to the last match, so all of that fades in. Removed text is gone at once, the text behind
+  it closes the gap.</li>
+<li>The cursor, the selection and its handles are at their new place at once, also while the text behind them slides.
+  The keyboard, accessibility, scrolling to the cursor and taps use the new layout.</li>
+<li>A paste through the keyboard (its clipboard) arrives like typing and does not animate.</li>
+</ul>
+<h2 id="the-view-stays-where-the-user-looks">The view stays where the user looks<a class="headerlink" href="#the-view-stays-where-the-user-looks" title="Permanent link">&para;</a></h2>
+<p>Text that others insert or remove in front of what the user looks at does not move it on the screen
+(<code>KodeEditor(keepViewOnRemoteChanges = true)</code>, the default):</p>
+<ul>
+<li>The anchor is the cursor of the user while the editor has the focus and the cursor is in view, otherwise the start
+  of the first visible row. It is taken right before the change.</li>
+<li>A change that ends at or before the anchor (and starts before it) scrolls the view by how far it moved the anchor,
+  in the same frame: up and down always, sideways only without wrapping, where only a change in the row of the anchor
+  moves it sideways. The widths come from the measured text before and after the change, with tabs, wide characters
+  and collapsed parts. A change behind the anchor moves nothing.</li>
+<li>The slide (R6) starts where the text was on the screen, so the anchor does not move at all while it runs, and the
+  text in front of the change moves out of the way instead.</li>
+<li>Near the end of the text the view cannot scroll further, there the anchor can move.</li>
+<li>A selection that moves only because of a change of others is no move of the user: the view does not follow it to
+  keep the cursor visible.</li>
+<li>The user's own scrolling, selection and edits are unchanged.</li>
+</ul>
+<p>KodeEditor tests these rules in <code>KodeEditorRevealTest</code> and <code>RemoteCursorsTest</code>, with chunks of 3 to 5 words (15 to 40
+characters) at 0.5 to 2 s, some arriving while the chunk before is revealed, ending anywhere in a line, and one over
+the end of a line:</p>
+<ul>
+<li>The head never goes back, and a new chunk shows nothing that was hidden.</li>
+<li>Each character is shown once, in the order of the text, and only the rest stays hidden.</li>
+<li>No character stays hidden longer than 4 s.</li>
+<li>2,000 characters at once are shown within 4 s, at an even speed.</li>
+<li>The cursor at the head stays at most 2.5 and on average 1.5 characters behind it, and never ahead.</li>
+<li><code>TypingTest</code>, on the pixels of each frame, with keys at the times of a person (log-normal around 150 ms, see
+  <a href="../typing-pattern/">typing-pattern.md</a>): the text behind the cursor of somebody who types keeps its distance to the
+  caret (±2 px), no typed or revealed text shows right of the caret, and the speed of the caret while typing has a 95<sup>th</sup>
+  percentile of at most 2.5 times its mean, for a fast typist (log-normal around 70 ms). For slow typing, standing
+  still between keys is right. Keys 250 ms apart take steps of at most 120 ms. At keys 224 ms apart, a step moves the caret at most 0.2 of a
+  key in its first frame, and a key that comes while the text still moves never stops it. A typist who goes from 80 to 250 to 160
+  and back to 80 ms between keys keeps the text behind the caret at its distance (±2 px), and the caret moves at most
+  0.75 of a key per frame, never back. With <code>durationMs = 1000</code>, no character's alpha changes by more than 0.1
+  between two frames, for a person typing and for a reveal of 400 characters, and neither at 500 ms. With a typo that
+  is removed with backspace, the text behind the cursor keeps its distance (±2 px) and the caret speed has a 95<sup>th</sup>
+  percentile of at most 2.5 times its mean. Text removed by somebody else slides the text behind it to the left.</li>
+<li><code>RangeStylesTest</code>: a person at 7 keys per second gets 320 ms, a reveal at 190 characters per second 1000 ms. A writer
+  who types, then writes fast, then types again never makes a character get less visible or more visible by over 0.1
+  in a frame, and the duration goes up and then down, never back and forth. A burst of 5 keys raises it by at most
+  50 ms.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../development/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Development">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Development
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../typing-pattern/" class="md-footer__link md-footer__link--next" aria-label="Next: How a person types">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                How a person types
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Markus Ressel, MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../javascripts/terms.js"></script>
+      
+    
+  </body>
+</html>
