@@ -10,16 +10,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** the intent extra that starts the demo in the showcase mode, see docs/showcase.md */
+/** the intent extra that starts the demo in the showcase mode, see docs/development/showcase.md */
 const val EXTRA_SHOWCASE = "showcase"
 
 /** the intent extra that plays the scenario of the showcase mode, once the system bars are gone */
 const val EXTRA_SHOWCASE_PLAY = "showcase_play"
 
 /**
- * The scenario of the animation in the README, docs/showcase.md describes it and how to record it. It only uses public
- * API of the library, like an app would: Jane and the agent write at the same time, then sections fold, the view zooms
- * in and out, and the sections unfold again.
+ * The scenario of the animation in the README, docs/development/showcase.md describes it and how to record it. It
+ * only uses public API of the library, like an app would: Jane and the agent write at the same time, then sections
+ * fold, the view zooms in and out, and the sections unfold again.
  *
  * @param state the text, with the sample text of the demo in it
  * @param viewState the view of the editor that shows [state]

@@ -1,4 +1,7 @@
-.PHONY: build
+.PHONY: build docs docs-serve
+
+ZENSICAL  ?= uvx zensical@0.1.7
+DOCS_PORT ?= 8001
 
 clean:
 	./gradlew clean
@@ -29,3 +32,10 @@ open:
 
 openRelease:
 	adb shell am start -n "de.markusressel.kodeeditor.local/de.markusressel.kodeeditor.demo.ComposeMainActivity" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
+
+docs: ## Build the documentation site into site/ (a broken link or anchor fails)
+	${ZENSICAL} build --clean --strict
+	python3 scripts/check-terms.py site
+
+docs-serve: ## Serve the documentation on http://localhost:$(DOCS_PORT), rebuilt on changes
+	${ZENSICAL} serve --dev-addr localhost:${DOCS_PORT}

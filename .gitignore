@@ -6,3 +6,5 @@
 build/
 /captures
 .externalNativeBuild
+# the documentation site, built by `make docs`
+/site/

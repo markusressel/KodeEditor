@@ -1,8 +1,9 @@
-# Others in the editor: users, typists and agents
+# Users, typists and agents
 
 How to show what others write in a `KodeEditor`: other users who type, agents that send their answer in chunks, and
-their cursors and names. The README shows each feature on its own, this guide shows how they work together, and what
-to avoid. [reveal.md](reveal.md) has the exact rules and numbers behind it.
+their cursors and names. [Others in the editor](../usage/others.md) describes each feature on its own, this guide shows
+how they work together, and what to avoid. [Revealing text in chunks](../reveal.md) has the exact rules and numbers
+behind it.
 
 ## The pieces
 
@@ -102,7 +103,8 @@ A user who types shows best key by key: one `applyRemote` per key or per small b
 `appear = true` and their id as `appearTag`.
 
 - Their characters fade in, their cursor glides at an even speed, and the text behind it slides along with it. Fast
-  typing glides on, slow typing takes crisp steps ([reveal.md](reveal.md), the cursor glide R5 and the slide R6).
+  typing glides on, slow typing takes crisp steps ([Revealing text in chunks](../reveal.md), the cursor glide R5 and
+  the slide R6).
 - The rate of each writer decides how long their text takes to fade in, so give each writer their own `appearTag`.
 - A batch of many characters at once (a paste of somebody else) appears as one piece. That is right for a paste, but
   typing that is sent in batches looks like jumps: send small batches often if the sync allows it.
@@ -188,7 +190,7 @@ each.
 - **Text that others insert in front of the cursor keeps the view where it is** (`keepViewOnRemoteChanges = true`, the
   default). Remove code in the app that scrolled to make up for that, it would move the view twice.
 - **To follow somebody**, scroll with `KodeEditorViewState.scrollToPosition(theirCursor)`, and pause while the user
-  moves the view, see the README.
+  moves the view, see [Following a preview or a cursor](following.md#following-the-cursor-of-another-user).
 
 ## Checklist
 

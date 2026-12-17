@@ -5,8 +5,38 @@ on:
       - master
   pull_request:
 jobs:
+  # whether the change touches more than the documentation: the jobs below are skipped for a change of only the docs
+  # (a skipped job counts as passed for required checks, a workflow that never runs would block them). Only pull
+  # requests and pushes to a branch are filtered, anything else builds everything.
+  changes:
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!docs/**'
+              - '!pages/**'
+              - '!*.md'
+              - '!zensical.toml'
+              - '!scripts/check-terms.py'
+              - '!.github/workflows/docs.yml'
+
   ANDROID_BASE_CHECKS:
     name: Base Checks
+    needs: changes
+    # also when the check of the changes didn't run or failed
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -19,6 +49,9 @@ jobs:
         run: ./gradlew app:assembleDebug --stacktrace
   ANDROID_UNIT_TESTS:
     name: Unit Tests
+    needs: changes
+    # also when the check of the changes didn't run or failed
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -37,6 +70,9 @@ jobs:
         run: ./gradlew library:testDebugUnitTest app:testDebugUnitTest --stacktrace
   ANDROID_BUILD_APK:
     name: Build APK
+    needs: changes
+    # also when the check of the changes didn't run or failed
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -81,7 +117,11 @@ jobs:
   PUBLISH:
     name: Publish
     needs: [ANDROID_UNIT_TESTS, ANDROID_BUILD_APK]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    # A change of only the docs skips the builds, and with them this job: there is no new demo app to publish. Its own
+    # check of the results, so a failed check of the changes (which builds everything) doesn't skip it.
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master'
+      && needs.ANDROID_UNIT_TESTS.result == 'success' && needs.ANDROID_BUILD_APK.result == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
       group: publish
