@@ -1,4 +1,9 @@
-<h1 align="center">KodeEditor</h1>
+<h1 align="center">
+  <img src="docs/images/logo.svg" width="96" height="96" alt="The icon of KodeEditor: the brackets of code in orange and a slash in teal">
+  <br>
+  KodeEditor
+  <br>
+</h1>
 
 <h4 align="center">A fast code editor for Jetpack Compose, with syntax highlighting, line wrapping and pinch to zoom.</h4>
 
