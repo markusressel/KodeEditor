@@ -776,6 +776,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The soft keyboard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-undo-of-the-keyboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The undo of the keyboard
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1432,6 +1449,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The soft keyboard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-undo-of-the-keyboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The undo of the keyboard
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1572,6 +1606,15 @@
 <a href="../text/#read-only-and-disabled">read-only</a>.
 <code>autoCorrect</code> decides whether the keyboard may correct words on its own. It is <code>false</code> by default, because that is
 rarely right for code and markup. The keyboard can still offer suggestions without it.</p>
+<h3 id="the-undo-of-the-keyboard">The undo of the keyboard<a class="headerlink" href="#the-undo-of-the-keyboard" title="Permanent link">&para;</a></h3>
+<p>Some keyboards, like Gboard, have an undo of their own next to the undo of the editor. They can also use it for
+Ctrl + Z of a hardware keyboard. Each <code>KodeEditorState</code> is a text of its own for the keyboard, and <code>setText</code> starts a
+new one. So the undo of the keyboard doesn't bring the text of one document into another.</p>
+<div class="admonition warning">
+<p class="admonition-title">Changes of others</p>
+<p>The keyboard doesn't know which changes came from <a href="../others/#changes-of-others">others</a>. After such a change its
+undo can remove text of others or the wrong characters. <code>undo()</code> of the state only takes back changes of the user.</p>
+</div>
 <h2 id="hardware-keyboards">Hardware keyboards<a class="headerlink" href="#hardware-keyboards" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
