@@ -42,11 +42,11 @@ Then add KodeEditor to the dependencies of your app module:
 
 ```kotlin
 dependencies {
-    implementation("com.github.markusressel:KodeEditor:11.0.0")
+    implementation("com.github.markusressel:KodeEditor:11.0.1")
 }
 ```
 
-`11.0.0` is the version: the [releases](https://github.com/markusressel/KodeEditor/releases) list all of them, and the
+`11.0.1` is the version: the [releases](https://github.com/markusressel/KodeEditor/releases) list all of them, and the
 version selector at the top of this site shows the documentation of each one.
 
 KodeEditor brings [KodeHighlighter](https://github.com/markusressel/KodeHighlighter), the library that highlights the

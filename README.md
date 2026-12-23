@@ -55,7 +55,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.markusressel:KodeEditor:11.0.0")
+    implementation("com.github.markusressel:KodeEditor:11.0.1")
 }
 ```
 

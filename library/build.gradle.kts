@@ -1,7 +1,18 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     id("kodeeditor.android.library")
     id("kodeeditor.android.library.compose")
     id("kodeeditor.android.library.publishing")
+}
+
+kotlin {
+    compilerOptions {
+        // Without these, the library calls functions of the newest Kotlin standard library, and the compiler and tools
+        // like Hilt can not read its metadata. An app with an older Kotlin has to be able to use it.
+        languageVersion = KotlinVersion.KOTLIN_2_4
+        apiVersion = KotlinVersion.KOTLIN_2_4
+    }
 }
 
 android {
