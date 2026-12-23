@@ -15,6 +15,8 @@ import de.markusressel.kodeeditor.library.compose.KodeEditor
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorAnimations
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorAppearance
 import de.markusressel.kodeeditor.library.compose.animation.KodeEditorLocalAnimations
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
 
 /**
  * Called on the main thread, within the call that made the change.
@@ -65,6 +67,13 @@ class KodeEditorState(
     private var batchDepth = 0
     private var changedInBatch = false
     private var restartInBatch = false
+
+    /**
+     * Tells the keyboard which text it edits. A keyboard can have an undo history of its own, and with the same id it
+     * takes back changes of another text in this one.
+     */
+    internal var inputId = nextInputId()
+        private set
 
     internal var inputLink: InputLink? = null
 
@@ -266,6 +275,7 @@ class KodeEditorState(
         if (splice != null) {
             undoStack.clear()
             undoState++
+            inputId = nextInputId()
             val mapped = selectionState.mapped(splice)
             replacingText = true
             try {
@@ -587,3 +597,8 @@ internal interface InputLink {
     /** the keyboard wants to know the text around the cursor after each change, identified by [token] */
     fun monitorExtractedText(token: Int) {}
 }
+
+/** starts at a random number, as a keyboard can remember the ids of the last run of the app */
+private val lastInputId = AtomicInteger(Random.nextInt(1, Int.MAX_VALUE / 2))
+
+private fun nextInputId() = lastInputId.incrementAndGet()
