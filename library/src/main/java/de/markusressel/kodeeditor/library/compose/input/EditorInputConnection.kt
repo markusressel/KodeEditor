@@ -324,6 +324,7 @@ internal fun EditorInfo.configureForEditor(state: KodeEditorState, autoCorrect: 
     imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION or
         EditorInfo.IME_FLAG_NO_EXTRACT_UI or
         EditorInfo.IME_FLAG_NO_FULLSCREEN
+    fieldId = state.inputId
     val selection = state.selection
     initialSelStart = selection.start
     initialSelEnd = selection.end

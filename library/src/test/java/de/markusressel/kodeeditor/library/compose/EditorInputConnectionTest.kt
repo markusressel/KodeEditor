@@ -5,15 +5,18 @@ import android.text.Selection
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
 import androidx.compose.ui.text.TextRange
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.markusressel.kodeeditor.library.compose.input.EditorInputConnection
 import de.markusressel.kodeeditor.library.compose.input.KeyboardActions
+import de.markusressel.kodeeditor.library.compose.input.configureForEditor
 import de.markusressel.kodeeditor.library.compose.state.InputLink
 import de.markusressel.kodeeditor.library.compose.state.KodeEditorState
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -175,6 +178,21 @@ class EditorInputConnectionTest {
         EditorInputConnection(state, noActions)
             .getExtractedText(request, android.view.inputmethod.InputConnection.GET_EXTRACTED_TEXT_MONITOR)
         assertEquals(7, monitored)
+    }
+
+    private fun fieldId(state: KodeEditorState) = EditorInfo().apply { configureForEditor(state, false) }.fieldId
+
+    /** the undo history of a keyboard belongs to a field */
+    @Test
+    fun `each text is a field of its own for the keyboard`() {
+        val state = KodeEditorState("one")
+        val id = fieldId(state)
+        assertNotEquals(id, fieldId(KodeEditorState("one")))
+        state.replaceSelection("a")
+        state.undo()
+        assertEquals(id, fieldId(state))
+        state.setText("two")
+        assertNotEquals(id, fieldId(state))
     }
 
     @Test
