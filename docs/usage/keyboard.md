@@ -13,7 +13,8 @@ rarely right for code and markup. The keyboard can still offer suggestions witho
 
 Some keyboards, like Gboard, have an undo of their own next to the undo of the editor. They can also use it for
 Ctrl + Z of a hardware keyboard. Each `KodeEditorState` is a text of its own for the keyboard, and `setText` starts a
-new one. So the undo of the keyboard doesn't bring the text of one document into another.
+new one if the text differs from the current one. So the undo of the keyboard doesn't bring the text of one document
+into another.
 
 !!! warning "Changes of others"
     The keyboard doesn't know which changes came from [others](others.md#changes-of-others). After such a change its
