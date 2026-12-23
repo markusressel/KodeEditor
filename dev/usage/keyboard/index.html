@@ -1609,7 +1609,8 @@ rarely right for code and markup. The keyboard can still offer suggestions witho
 <h3 id="the-undo-of-the-keyboard">The undo of the keyboard<a class="headerlink" href="#the-undo-of-the-keyboard" title="Permanent link">&para;</a></h3>
 <p>Some keyboards, like Gboard, have an undo of their own next to the undo of the editor. They can also use it for
 Ctrl + Z of a hardware keyboard. Each <code>KodeEditorState</code> is a text of its own for the keyboard, and <code>setText</code> starts a
-new one. So the undo of the keyboard doesn't bring the text of one document into another.</p>
+new one if the text differs from the current one. So the undo of the keyboard doesn't bring the text of one document
+into another.</p>
 <div class="admonition warning">
 <p class="admonition-title">Changes of others</p>
 <p>The keyboard doesn't know which changes came from <a href="../others/#changes-of-others">others</a>. After such a change its
